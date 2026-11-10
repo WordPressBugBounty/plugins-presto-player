@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Presto Player 4.5.4\n"
+"Project-Id-Version: Presto Player 4.5.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/presto-player\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-15T06:44:23+00:00\n"
+"POT-Creation-Date: 2026-11-10T11:10:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -48,33 +48,33 @@ msgid "https://prestoplayer.com/"
 msgstr ""
 
 #. translators: %s: Name of the protected uploads folder.
-#: inc/Attachment.php:173
+#: inc/Attachment.php:185
 #, php-format
 msgid "The video files in the %s folder are not currently protected due to your site running on NGINX."
 msgstr ""
 
 #. translators: %s: Name of the protected uploads folder.
-#: inc/Attachment.php:174
+#: inc/Attachment.php:186
 msgid "If you plan on using private video, you will want to protect this directory. To protect them, you must add a firewall rule as explained in <a href=\"https://prestoplayer.com/protecting-videos-with-nginx\" target=\"_blank\">this guide</a>."
 msgstr ""
 
-#: inc/Attachment.php:175
+#: inc/Attachment.php:187
 msgid "If you have already added the rule, you may safely dismiss this notice"
 msgstr ""
 
-#: inc/Attachment.php:188
+#: inc/Attachment.php:200
 #: inc/Services/ProCompatibility.php:95
 #: inc/Services/ReusableVideos.php:60
 msgid "Dismiss Notice"
 msgstr ""
 
 #. translators: %1$s: Current user display name.
-#: inc/Attachment.php:321
+#: inc/Attachment.php:450
 #, php-format
 msgid "Sorry %1$s! Access to this video is not allowed. An administrator will be informed."
 msgstr ""
 
-#: inc/Attachment.php:324
+#: inc/Attachment.php:453
 msgid "Forbidden"
 msgstr ""
 
@@ -87,7 +87,7 @@ msgid "Presto Popup"
 msgstr ""
 
 #: inc/Blocks/PopupMediaBlock.php:118
-#: inc/Services/FeatureAnnounce.php:230
+#: inc/Services/FeatureAnnounce.php:218
 #: dist/blocks.js:2
 msgid "Close"
 msgstr ""
@@ -225,7 +225,7 @@ msgstr ""
 
 #: inc/Integrations/Elementor/VideoWidget.php:173
 #: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:141
-#: inc/Services/Shortcodes.php:238
+#: inc/Services/Shortcodes.php:239
 #: dist/blocks.js:1
 #: dist/dashboard.js:25
 msgid "Video"
@@ -1533,61 +1533,50 @@ msgstr ""
 msgid "Presto"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:163
-msgid "Controls that float over your video"
+#: inc/Services/FeatureAnnounce.php:166
+msgid "Just launched"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:164
-msgid "Floating Pill is a new built-in skin. The control bar lifts off the video edges into a frosted, rounded bar — the way QuickTime does it."
+#: inc/Services/FeatureAnnounce.php:167
+#: dist/dashboard.js:25
+msgid "Presto Capture is here"
 msgstr ""
 
 #: inc/Services/FeatureAnnounce.php:168
-msgid "Detached, frosted control bar"
+msgid "Let visitors record video, audio or their screen right on your site. No app to install."
 msgstr ""
 
 #: inc/Services/FeatureAnnounce.php:172
-msgid "Pick it from the Skin dropdown"
+msgid "Camera, screen and voice in one recorder"
 msgstr ""
 
 #: inc/Services/FeatureAnnounce.php:176
-msgid "Set per preset, so nothing else moves"
+msgid "Works with SureCart, WooCommerce, SureForms and SureDash"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:191
-msgid "Talk to your video library"
+#: inc/Services/FeatureAnnounce.php:180
+msgid "Approve recordings before they go live"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:192
-msgid "Connect Claude, ChatGPT or any MCP client to this site, then ask for what you want in plain words. You decide how much it is allowed to change."
+#: inc/Services/FeatureAnnounce.php:183
+msgid "Exciting launch offers are live. Grab special launch pricing for a limited time."
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:196
-#: dist/dashboard.js:9
-msgid "Create a video from a link"
+#: inc/Services/FeatureAnnounce.php:184
+#: dist/dashboard.js:14
+msgid "Get Presto Capture"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:200
-msgid "Ask for your analytics"
-msgstr ""
-
-#: inc/Services/FeatureAnnounce.php:204
-msgid "Read-only until you allow more"
-msgstr ""
-
-#: inc/Services/FeatureAnnounce.php:207
-msgid "Set up AI Abilities"
-msgstr ""
-
-#: inc/Services/FeatureAnnounce.php:228
-#: inc/Services/FeatureAnnounce.php:291
+#: inc/Services/FeatureAnnounce.php:216
+#: inc/Services/FeatureAnnounce.php:276
 msgid "New in Presto Player"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:243
+#: inc/Services/FeatureAnnounce.php:231
 msgid "Previous"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:249
+#: inc/Services/FeatureAnnounce.php:237
 #: inc/Services/Translation.php:134
 #: dist/blocks.js:2
 #: dist/dashboard.js:1
@@ -1596,17 +1585,25 @@ msgstr ""
 
 #. translators: 1: current slide number, 2: total number of slides.
 #. translators: 1: active count in group, 2: total in group.
-#: inc/Services/FeatureAnnounce.php:273
+#: inc/Services/FeatureAnnounce.php:261
 #: dist/dashboard.js:27
 #, php-format,js-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:279
+#: inc/Services/FeatureAnnounce.php:267
 msgid "slide"
 msgstr ""
 
-#: inc/Services/FeatureAnnounce.php:317
+#: inc/Services/FeatureAnnounce.php:307
+#: inc/Services/Menu.php:103
+#: dist/dashboard.js:1
+#: dist/dashboard.js:10
+#: dist/dashboard.js:14
+msgid "(opens in a new tab)"
+msgstr ""
+
+#: inc/Services/FeatureAnnounce.php:313
 msgid "Not now"
 msgstr ""
 
@@ -2019,8 +2016,6 @@ msgid "Add structured video schema data to boost search visibility — works aut
 msgstr ""
 
 #: inc/Services/Learn.php:738
-#: inc/Services/Menu.php:104
-#: inc/Services/Menu.php:105
 msgid "AI Abilities"
 msgstr ""
 
@@ -2174,10 +2169,15 @@ msgstr ""
 msgid "Emails"
 msgstr ""
 
-#: inc/Services/Menu.php:105
+#: inc/Services/Menu.php:103
+msgid "Presto Capture"
+msgstr ""
+
+#: inc/Services/Menu.php:103
 #: dist/dashboard.js:1
 #: dist/dashboard.js:14
 #: dist/dashboard.js:15
+#: dist/dashboard.js:25
 msgid "New"
 msgstr ""
 
@@ -2195,35 +2195,35 @@ msgstr ""
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: inc/Services/Menu.php:337
+#: inc/Services/Menu.php:364
 msgid "Build Your Video Community with SureDash"
 msgstr ""
 
-#: inc/Services/Menu.php:339
+#: inc/Services/Menu.php:366
 msgid "Create a members-only space around your video content with courses, forums, and community features."
 msgstr ""
 
-#: inc/Services/Menu.php:343
+#: inc/Services/Menu.php:370
 msgid "Sell Video Content with SureCart"
 msgstr ""
 
-#: inc/Services/Menu.php:345
+#: inc/Services/Menu.php:372
 msgid "Accept payments for courses, memberships, and digital downloads directly from your site."
 msgstr ""
 
-#: inc/Services/Menu.php:349
+#: inc/Services/Menu.php:376
 msgid "Automate Your Video Workflows with OttoKit"
 msgstr ""
 
-#: inc/Services/Menu.php:351
+#: inc/Services/Menu.php:378
 msgid "Trigger actions when videos are watched, emails captured, or goals reached — no code needed."
 msgstr ""
 
-#: inc/Services/Menu.php:355
+#: inc/Services/Menu.php:382
 msgid "Keep Emails Out of Spam with SureMail"
 msgstr ""
 
-#: inc/Services/Menu.php:357
+#: inc/Services/Menu.php:384
 msgid "Ensure video notifications and email captures actually reach your audience's inbox."
 msgstr ""
 
@@ -2511,6 +2511,10 @@ msgstr ""
 msgid "Refresh token has already been used."
 msgstr ""
 
+#: inc/Services/Onboarding.php:282
+msgid "A valid email is required to subscribe to email updates."
+msgstr ""
+
 #: inc/Services/PluginInstaller.php:124
 msgid "This plugin is not in the allowed list for this endpoint."
 msgstr ""
@@ -2605,11 +2609,11 @@ msgstr ""
 msgid "Usage tracking opt-in."
 msgstr ""
 
-#: inc/Services/Shortcodes.php:236
+#: inc/Services/Shortcodes.php:237
 msgid "Playlist"
 msgstr ""
 
-#: inc/Services/Shortcodes.php:237
+#: inc/Services/Shortcodes.php:238
 #: dist/blocks.js:1
 #: dist/dashboard.js:25
 msgid "Videos"
@@ -5293,11 +5297,6 @@ msgid "Unlocked"
 msgstr ""
 
 #: dist/dashboard.js:1
-#: dist/dashboard.js:10
-msgid "(opens in a new tab)"
-msgstr ""
-
-#: dist/dashboard.js:1
 msgid "Duplicate"
 msgstr ""
 
@@ -5696,6 +5695,10 @@ msgstr ""
 
 #: dist/dashboard.js:9
 msgid "No audio presets available"
+msgstr ""
+
+#: dist/dashboard.js:9
+msgid "Create a video from a link"
 msgstr ""
 
 #: dist/dashboard.js:9
@@ -6411,6 +6414,16 @@ msgid "Continue"
 msgstr ""
 
 #: dist/dashboard.js:14
+#: dist/dashboard.js:18
+#: dist/dashboard.js:28
+msgid "Learn more"
+msgstr ""
+
+#: dist/dashboard.js:14
+msgid "about Presto Capture"
+msgstr ""
+
+#: dist/dashboard.js:14
 msgid "Claude Desktop"
 msgstr ""
 
@@ -6592,6 +6605,7 @@ msgid "Failed to load user details"
 msgstr ""
 
 #: dist/dashboard.js:14
+#: dist/dashboard.js:25
 msgid "Dismiss"
 msgstr ""
 
@@ -7097,12 +7111,15 @@ msgid "Last Name"
 msgstr ""
 
 #: dist/dashboard.js:18
-msgid "Get notified about updates, tips and new features. Plus help us improve by sharing how you use the plugin."
+msgid "Communication preferences"
 msgstr ""
 
 #: dist/dashboard.js:18
-#: dist/dashboard.js:28
-msgid "Learn more"
+msgid "Subscribe for email updates about products and new features"
+msgstr ""
+
+#: dist/dashboard.js:18
+msgid "Stay in the loop and help shape Presto Player! Help us build a better Presto Player by sharing how you use the plugin."
 msgstr ""
 
 #: dist/dashboard.js:18
@@ -7406,6 +7423,14 @@ msgstr ""
 
 #: dist/dashboard.js:25
 msgid "Share how you use the plugin so we can build features that matter, fix issues faster, and make smarter decisions."
+msgstr ""
+
+#: dist/dashboard.js:25
+msgid "Let visitors record video, audio and screen share on your site. Works with SureCart, WooCommerce, SureForms and SureDash."
+msgstr ""
+
+#: dist/dashboard.js:25
+msgid "Exciting launch offers are live. Grab Presto Capture at special launch pricing for a limited time."
 msgstr ""
 
 #: dist/dashboard.js:25

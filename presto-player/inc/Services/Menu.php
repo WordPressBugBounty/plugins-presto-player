@@ -94,18 +94,18 @@ class Menu {
 			'admin.php?page=presto-dashboard&tab=Emails'
 		);
 
-		// AI (the MCP settings section) — surfaced as its own menu item, above
-		// Settings, with a "New" badge so the capability is easy to find. The
-		// title carries a small HTML badge; markup is a static, translated,
-		// trusted string. manage_options, like Emails above: the section reads
-		// /wp/v2/settings, so anyone below that just lands on a failed screen.
-		add_submenu_page(
-			'presto-dashboard',
-			__( 'AI Abilities', 'presto-player' ),
-			__( 'AI Abilities', 'presto-player' ) . ' <span class="presto-menu-badge">' . esc_html__( 'New', 'presto-player' ) . '</span>',
-			'manage_options',
-			'admin.php?page=presto-dashboard&tab=Settings&section=mcp'
-		);
+		// Presto Capture landing page, opened in a new tab. Appended directly
+		// because add_submenu_page() mangles external URLs; same gate as the notice.
+		$has_external_link = false;
+		if ( self::showCapturePromo() ) {
+			global $submenu;
+			$submenu['presto-dashboard'][] = array( // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Appending to the admin submenu global is the standard WordPress pattern.
+				__( 'Presto Capture', 'presto-player' ) . ' <span class="presto-menu-badge">' . esc_html__( 'New', 'presto-player' ) . '</span><span class="screen-reader-text">' . esc_html__( '(opens in a new tab)', 'presto-player' ) . '</span>',
+				'install_plugins',
+				'https://prestoplayer.com/presto-capture/?utm_source=plugin&utm_medium=admin-menu&utm_campaign=capture-promo',
+			);
+			$has_external_link = true;
+		}
 
 		add_submenu_page(
 			'presto-dashboard',
@@ -133,7 +133,11 @@ class Menu {
 				'https://prestoplayer.com/pricing/',
 			);
 			add_action( 'admin_head', array( $this, 'upgradeToProLinkStyles' ) );
-			add_action( 'admin_footer', array( $this, 'upgradeToProLinkScript' ) );
+			$has_external_link = true;
+		}
+
+		if ( $has_external_link ) {
+			add_action( 'admin_footer', array( $this, 'externalLinksScript' ) );
 		}
 
 		add_action( 'admin_head', array( $this, 'submenuDividerStyles' ) );
@@ -146,12 +150,10 @@ class Menu {
 	 * Groups:
 	 *   1. Dashboard (overview)
 	 *   2. Media Hub, Analytics, Emails (features)
-	 *   3. Settings, Learn (config & help)
+	 *   3. Presto Capture (until installed), Settings, Learn (config & help)
 	 *   4. Upgrade to Pro (upsell, non-Pro only)
 	 *
-	 * nth-child mapping (1st child is the hidden parent duplicate):
-	 *   2 = Dashboard, 3 = Media Hub, 4 = Analytics,
-	 *   5 = Emails, 6 = Settings, 7 = Learn, 8 = Upgrade to Pro
+	 * Rules match links by href, so optional items don't shift the groups.
 	 */
 	public function submenuDividerStyles() {
 		$menu = '#toplevel_page_presto-dashboard';
@@ -171,7 +173,6 @@ class Menu {
 			}
 			<?php echo esc_attr( $menu ); ?> li:not(:last-child) a[href^="<?php echo esc_attr( $slug ); ?>&tab=MediaHub"]:after,
 			<?php echo esc_attr( $menu ); ?> li:not(:last-child) a[href^="<?php echo esc_attr( $slug ); ?>&tab=Analytics"]:after,
-			<?php echo esc_attr( $menu ); ?> li:not(:last-child) a[href^="<?php echo esc_attr( $slug ); ?>&tab=Emails"]:after,
 				<?php echo esc_attr( $menu ); ?> li:not(:last-child) a[href$="&tab=Settings"]:after {
 				content: none;
 			}
@@ -214,24 +215,50 @@ class Menu {
 	}
 
 	/**
-	 * Open the "Upgrade to Pro" submenu link in a new tab.
+	 * Open the external submenu links (Upgrade to Pro, Presto Capture) in a new tab.
 	 * Hooked to admin_footer (DOM must exist before the script runs).
 	 * Follows the SureForms pattern: intercept click → window.open.
+	 *
+	 * @return void
 	 */
-	public function upgradeToProLinkScript() {
+	public function externalLinksScript() {
 		?>
 		<script>
 			document.addEventListener( 'DOMContentLoaded', function() {
-				const link = document.querySelector( '#toplevel_page_presto-dashboard .wp-submenu a[href*="prestoplayer.com/pricing"]' );
-				if ( link ) {
+				document.querySelectorAll( '#toplevel_page_presto-dashboard .wp-submenu a[href^="https://prestoplayer.com/"]' ).forEach( function( link ) {
 					link.addEventListener( 'click', function( e ) {
 						e.preventDefault();
-						window.open( link.href, '_blank' );
+						window.open( link.href, '_blank', 'noopener' );
 					} );
-				}
+				} );
 			} );
 		</script>
 		<?php
+	}
+
+	/**
+	 * Whether to promote Presto Capture: the user can install it and it isn't installed yet.
+	 *
+	 * @return bool
+	 */
+	public static function showCapturePromo() {
+		// Called from the menu, the dashboard data and the popup; scan plugins once.
+		static $show = null;
+		if ( null !== $show ) {
+			return $show;
+		}
+
+		if ( ! current_user_can( 'install_plugins' ) || defined( 'PRESTO_CAPTURE_VERSION' ) ) {
+			$show = false;
+			return $show;
+		}
+
+		if ( ! function_exists( 'get_plugins' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$show = ! isset( get_plugins()['presto-capture/presto-capture.php'] );
+		return $show;
 	}
 
 	/**
@@ -360,6 +387,7 @@ class Menu {
 				),
 				'canManageEmailSubmissions' => current_user_can( 'manage_options' ),
 				'canManageOptions'          => current_user_can( 'manage_options' ),
+				'showCapturePromo'          => self::showCapturePromo(),
 				'i18n'                      => Translation::geti18n(),
 				'api'                       => array(
 					'analyticsViews'     => '/presto-player/v1/analytics/views',

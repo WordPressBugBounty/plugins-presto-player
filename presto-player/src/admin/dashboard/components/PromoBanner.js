@@ -15,6 +15,9 @@ const withStorage = ( callback ) => {
 export const isPromoDismissed = ( storageKey ) =>
 	withStorage( ( store ) => store.getItem( storageKey ) === '1' );
 
+export const dismissPromo = ( storageKey ) =>
+	withStorage( ( store ) => store.setItem( storageKey, '1' ) );
+
 /**
  * Full-width promo strip under the navbar. Shared chrome only — each promo owns
  * its own copy, gating and storage key.
@@ -43,7 +46,7 @@ const PromoBanner = ( {
 	onDismiss,
 } ) => {
 	const dismiss = () => {
-		withStorage( ( store ) => store.setItem( storageKey, '1' ) );
+		dismissPromo( storageKey );
 		onDismiss();
 	};
 

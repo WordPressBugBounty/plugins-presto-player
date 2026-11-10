@@ -7,6 +7,7 @@
 
 namespace PrestoPlayer\Services;
 
+use PrestoPlayer\Attachment;
 use PrestoPlayer\Blocks\AudioBlock;
 use PrestoPlayer\Pro\Blocks\PlaylistBlock;
 use PrestoPlayer\Models\Video;
@@ -295,7 +296,7 @@ class Shortcodes {
 							$atts['src'] = $custom_field['url'] ?? '';
 							break;
 						case 'integer':
-							$atts['src'] = wp_get_attachment_url( $custom_field ) ?? '';
+							$atts['src'] = Attachment::getSrc( $custom_field );
 							break;
 						case 'string':
 							$atts['src'] = $custom_field;

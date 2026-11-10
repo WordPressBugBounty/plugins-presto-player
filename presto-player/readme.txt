@@ -4,7 +4,7 @@ Donate link: https://prestoplayer.com
 Tags: video, audio, video player, youtube, vimeo
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 4.5.4
+Stable tag: 4.5.5
 
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -158,6 +158,13 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 
 
 == Changelog ==
+
+= 4.5.5 =
+* New: The dashboard introduces Presto Capture with a notice, a menu link and an update popup.
+* Fixed: Onboarding sign-ups for email updates now reach the mailing list, with separate opt-ins for email updates and usage data.
+* Fixed: The 4.5 feature announcement now shows only on Presto Player screens.
+* Fixed: Save Play Position now works on iOS when the muted preview is on.
+* Security: Improved the security of private video links.
 
 = 4.5.4 =
 * Security: Improved the security of the plugin.

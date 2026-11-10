@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-10-15T06:43:33",
+  "timestamp": "2026-11-10T11:09:49",
   "compiler": {
     "name": "node",
     "version": "20.20.2"
@@ -312,14 +312,14 @@
           "./dist/cjs/cache-cues-ps1fLLit.js.map",
           "./dist/cjs/fittext-D3xDjTej.js",
           "./dist/cjs/fittext-D3xDjTej.js.map",
-          "./dist/cjs/hls-DeWTPiDy.js",
-          "./dist/cjs/hls-DeWTPiDy.js.map",
+          "./dist/cjs/hls-DsIrHGFW.js",
+          "./dist/cjs/hls-DsIrHGFW.js.map",
           "./dist/cjs/index-Dlg6qIxM.js",
           "./dist/cjs/index-Dlg6qIxM.js.map",
           "./dist/cjs/index.cjs.js",
           "./dist/cjs/index.cjs.js.map",
-          "./dist/cjs/learndash-CROgOJPI.js",
-          "./dist/cjs/learndash-CROgOJPI.js.map",
+          "./dist/cjs/learndash-CGnsICU2.js",
+          "./dist/cjs/learndash-CGnsICU2.js.map",
           "./dist/cjs/lifter-CW8zJnxZ.js",
           "./dist/cjs/lifter-CW8zJnxZ.js.map",
           "./dist/cjs/loader.cjs.js",
@@ -336,8 +336,8 @@
           "./dist/cjs/presto-player-button.cjs.entry.js.map",
           "./dist/cjs/presto-player-skeleton.cjs.entry.js",
           "./dist/cjs/presto-player-skeleton.cjs.entry.js.map",
-          "./dist/cjs/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-DjFDL3vV.js",
-          "./dist/cjs/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-DjFDL3vV.js.map",
+          "./dist/cjs/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-DMdZer9m.js",
+          "./dist/cjs/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-DMdZer9m.js.map",
           "./dist/cjs/presto-player_4.cjs.entry.js",
           "./dist/cjs/presto-player_4.cjs.entry.js.map",
           "./dist/cjs/presto-playlist.cjs.entry.js",
@@ -354,22 +354,22 @@
           "./dist/cjs/resize-observer-oUMwi5o1.js.map",
           "./dist/cjs/tutor-B5km8iOU.js",
           "./dist/cjs/tutor-B5km8iOU.js.map",
-          "./dist/cjs/util-DccLYcrM.js",
-          "./dist/cjs/util-DccLYcrM.js.map",
+          "./dist/cjs/util-D2UELvKl.js",
+          "./dist/cjs/util-D2UELvKl.js.map",
           "./dist/cjs/web-components.cjs.js",
           "./dist/cjs/web-components.cjs.js.map",
           "./dist/esm/cache-cues-D8o-F2Bu.js",
           "./dist/esm/cache-cues-D8o-F2Bu.js.map",
           "./dist/esm/fittext-kmLX7jv_.js",
           "./dist/esm/fittext-kmLX7jv_.js.map",
-          "./dist/esm/hls-DztUO661.js",
-          "./dist/esm/hls-DztUO661.js.map",
+          "./dist/esm/hls-DB2-Pwvq.js",
+          "./dist/esm/hls-DB2-Pwvq.js.map",
           "./dist/esm/index-BxRAfMA5.js",
           "./dist/esm/index-BxRAfMA5.js.map",
           "./dist/esm/index.js",
           "./dist/esm/index.js.map",
-          "./dist/esm/learndash-DTN2-VBE.js",
-          "./dist/esm/learndash-DTN2-VBE.js.map",
+          "./dist/esm/learndash-BQ-6T0ho.js",
+          "./dist/esm/learndash-BQ-6T0ho.js.map",
           "./dist/esm/lifter-DcYtxwW6.js",
           "./dist/esm/lifter-DcYtxwW6.js.map",
           "./dist/esm/loader.js",
@@ -386,8 +386,8 @@
           "./dist/esm/presto-player-button.entry.js.map",
           "./dist/esm/presto-player-skeleton.entry.js",
           "./dist/esm/presto-player-skeleton.entry.js.map",
-          "./dist/esm/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-nM5xUpNB.js",
-          "./dist/esm/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-nM5xUpNB.js.map",
+          "./dist/esm/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-CYdT6X29.js",
+          "./dist/esm/presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-CYdT6X29.js.map",
           "./dist/esm/presto-player_4.entry.js",
           "./dist/esm/presto-player_4.entry.js.map",
           "./dist/esm/presto-playlist.entry.js",
@@ -404,8 +404,8 @@
           "./dist/esm/resize-observer-DwzUTbbs.js.map",
           "./dist/esm/tutor-fH7ZDDmI.js",
           "./dist/esm/tutor-fH7ZDDmI.js.map",
-          "./dist/esm/util-EuTDjLsB.js",
-          "./dist/esm/util-EuTDjLsB.js.map",
+          "./dist/esm/util-uVyEhhJv.js",
+          "./dist/esm/util-uVyEhhJv.js.map",
           "./dist/esm/web-components.js",
           "./dist/esm/web-components.js.map",
           "./dist/index.cjs.js",
@@ -416,46 +416,46 @@
           "./dist/web-components/p-03ed8a9f.entry.js.map",
           "./dist/web-components/p-0c2a6cd3.entry.js",
           "./dist/web-components/p-0c2a6cd3.entry.js.map",
-          "./dist/web-components/p-16ggzMk7.js",
-          "./dist/web-components/p-16ggzMk7.js.map",
           "./dist/web-components/p-193f0db1.entry.js",
           "./dist/web-components/p-193f0db1.entry.js.map",
           "./dist/web-components/p-22488b76.entry.js",
           "./dist/web-components/p-22488b76.entry.js.map",
           "./dist/web-components/p-345e2989.entry.js",
           "./dist/web-components/p-345e2989.entry.js.map",
-          "./dist/web-components/p-4f0eb72c.entry.js",
-          "./dist/web-components/p-4f0eb72c.entry.js.map",
-          "./dist/web-components/p-7cbad79a.entry.js",
-          "./dist/web-components/p-7cbad79a.entry.js.map",
+          "./dist/web-components/p-6ba43d64.entry.js",
+          "./dist/web-components/p-6ba43d64.entry.js.map",
+          "./dist/web-components/p-7db123d5.entry.js",
+          "./dist/web-components/p-7db123d5.entry.js.map",
+          "./dist/web-components/p-8931a2f0.entry.js",
+          "./dist/web-components/p-8931a2f0.entry.js.map",
           "./dist/web-components/p-8c965b5b.entry.js",
           "./dist/web-components/p-8c965b5b.entry.js.map",
           "./dist/web-components/p-8e99834a.entry.js",
           "./dist/web-components/p-8e99834a.entry.js.map",
           "./dist/web-components/p-BxRAfMA5.js",
           "./dist/web-components/p-BxRAfMA5.js.map",
-          "./dist/web-components/p-CnbEpKPS.js",
-          "./dist/web-components/p-CnbEpKPS.js.map",
-          "./dist/web-components/p-CzaCFUic.js",
-          "./dist/web-components/p-CzaCFUic.js.map",
+          "./dist/web-components/p-CSVO1gEn.js",
+          "./dist/web-components/p-CSVO1gEn.js.map",
           "./dist/web-components/p-D8o-F2Bu.js",
           "./dist/web-components/p-D8o-F2Bu.js.map",
           "./dist/web-components/p-DcYtxwW6.js",
           "./dist/web-components/p-DcYtxwW6.js.map",
+          "./dist/web-components/p-DpRa5LaM.js",
+          "./dist/web-components/p-DpRa5LaM.js.map",
           "./dist/web-components/p-DwzUTbbs.js",
           "./dist/web-components/p-DwzUTbbs.js.map",
-          "./dist/web-components/p-EuTDjLsB.js",
-          "./dist/web-components/p-EuTDjLsB.js.map",
           "./dist/web-components/p-G840BFTB.js",
           "./dist/web-components/p-G840BFTB.js.map",
+          "./dist/web-components/p-_er9JGKc.js",
+          "./dist/web-components/p-_er9JGKc.js.map",
           "./dist/web-components/p-db54b491.entry.js",
           "./dist/web-components/p-db54b491.entry.js.map",
           "./dist/web-components/p-e6ea643f.entry.js",
           "./dist/web-components/p-e6ea643f.entry.js.map",
-          "./dist/web-components/p-f224d346.entry.js",
-          "./dist/web-components/p-f224d346.entry.js.map",
           "./dist/web-components/p-fH7ZDDmI.js",
           "./dist/web-components/p-fH7ZDDmI.js.map",
+          "./dist/web-components/p-uVyEhhJv.js",
+          "./dist/web-components/p-uVyEhhJv.js.map",
           "./dist/web-components/web-components.esm.js",
           "./dist/web-components/web-components.esm.js.map",
           "./www/build/index.esm.js",
@@ -464,46 +464,46 @@
           "./www/build/p-03ed8a9f.entry.js.map",
           "./www/build/p-0c2a6cd3.entry.js",
           "./www/build/p-0c2a6cd3.entry.js.map",
-          "./www/build/p-16ggzMk7.js",
-          "./www/build/p-16ggzMk7.js.map",
           "./www/build/p-193f0db1.entry.js",
           "./www/build/p-193f0db1.entry.js.map",
           "./www/build/p-22488b76.entry.js",
           "./www/build/p-22488b76.entry.js.map",
           "./www/build/p-345e2989.entry.js",
           "./www/build/p-345e2989.entry.js.map",
-          "./www/build/p-4f0eb72c.entry.js",
-          "./www/build/p-4f0eb72c.entry.js.map",
-          "./www/build/p-7cbad79a.entry.js",
-          "./www/build/p-7cbad79a.entry.js.map",
+          "./www/build/p-6ba43d64.entry.js",
+          "./www/build/p-6ba43d64.entry.js.map",
+          "./www/build/p-7db123d5.entry.js",
+          "./www/build/p-7db123d5.entry.js.map",
+          "./www/build/p-8931a2f0.entry.js",
+          "./www/build/p-8931a2f0.entry.js.map",
           "./www/build/p-8c965b5b.entry.js",
           "./www/build/p-8c965b5b.entry.js.map",
           "./www/build/p-8e99834a.entry.js",
           "./www/build/p-8e99834a.entry.js.map",
           "./www/build/p-BxRAfMA5.js",
           "./www/build/p-BxRAfMA5.js.map",
-          "./www/build/p-CnbEpKPS.js",
-          "./www/build/p-CnbEpKPS.js.map",
-          "./www/build/p-CzaCFUic.js",
-          "./www/build/p-CzaCFUic.js.map",
+          "./www/build/p-CSVO1gEn.js",
+          "./www/build/p-CSVO1gEn.js.map",
           "./www/build/p-D8o-F2Bu.js",
           "./www/build/p-D8o-F2Bu.js.map",
           "./www/build/p-DcYtxwW6.js",
           "./www/build/p-DcYtxwW6.js.map",
+          "./www/build/p-DpRa5LaM.js",
+          "./www/build/p-DpRa5LaM.js.map",
           "./www/build/p-DwzUTbbs.js",
           "./www/build/p-DwzUTbbs.js.map",
-          "./www/build/p-EuTDjLsB.js",
-          "./www/build/p-EuTDjLsB.js.map",
           "./www/build/p-G840BFTB.js",
           "./www/build/p-G840BFTB.js.map",
+          "./www/build/p-_er9JGKc.js",
+          "./www/build/p-_er9JGKc.js.map",
           "./www/build/p-db54b491.entry.js",
           "./www/build/p-db54b491.entry.js.map",
           "./www/build/p-e6ea643f.entry.js",
           "./www/build/p-e6ea643f.entry.js.map",
-          "./www/build/p-f224d346.entry.js",
-          "./www/build/p-f224d346.entry.js.map",
           "./www/build/p-fH7ZDDmI.js",
           "./www/build/p-fH7ZDDmI.js.map",
+          "./www/build/p-uVyEhhJv.js",
+          "./www/build/p-uVyEhhJv.js.map",
           "./www/build/web-components.esm.js",
           "./www/build/web-components.esm.js.map"
         ]
@@ -551,11 +551,11 @@
         "components": [
           "presto-playlist"
         ],
-        "bundleId": "p-4f0eb72c",
-        "fileName": "p-4f0eb72c.entry.js",
+        "bundleId": "p-8931a2f0",
+        "fileName": "p-8931a2f0.entry.js",
         "imports": [
           "p-BxRAfMA5.js",
-          "p-EuTDjLsB.js"
+          "p-uVyEhhJv.js"
         ],
         "originalByteSize": 9278
       },
@@ -681,11 +681,11 @@
           "presto-vimeo",
           "presto-youtube"
         ],
-        "bundleId": "p-f224d346",
-        "fileName": "p-f224d346.entry.js",
+        "bundleId": "p-6ba43d64",
+        "fileName": "p-6ba43d64.entry.js",
         "imports": [
           "p-BxRAfMA5.js",
-          "p-EuTDjLsB.js",
+          "p-uVyEhhJv.js",
           "p-G840BFTB.js",
           "p-D8o-F2Bu.js"
         ],
@@ -699,12 +699,12 @@
           "presto-playlist-overlay",
           "presto-playlist-ui"
         ],
-        "bundleId": "p-7cbad79a",
-        "fileName": "p-7cbad79a.entry.js",
+        "bundleId": "p-7db123d5",
+        "fileName": "p-7db123d5.entry.js",
         "imports": [
-          "p-CzaCFUic.js",
+          "p-DpRa5LaM.js",
           "p-BxRAfMA5.js",
-          "p-EuTDjLsB.js",
+          "p-uVyEhhJv.js",
           "p-D8o-F2Bu.js"
         ],
         "originalByteSize": 330
@@ -732,7 +732,7 @@
         "fileName": "presto-playlist.entry.js",
         "imports": [
           "index-BxRAfMA5.js",
-          "util-EuTDjLsB.js"
+          "util-uVyEhhJv.js"
         ],
         "originalByteSize": 9281
       },
@@ -862,7 +862,7 @@
         "fileName": "presto-action-bar_18.entry.js",
         "imports": [
           "index-BxRAfMA5.js",
-          "util-EuTDjLsB.js",
+          "util-uVyEhhJv.js",
           "fittext-kmLX7jv_.js",
           "cache-cues-D8o-F2Bu.js"
         ],
@@ -879,9 +879,9 @@
         "bundleId": "presto-player_4",
         "fileName": "presto-player_4.entry.js",
         "imports": [
-          "presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-nM5xUpNB.js",
+          "presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-CYdT6X29.js",
           "index-BxRAfMA5.js",
-          "util-EuTDjLsB.js",
+          "util-uVyEhhJv.js",
           "cache-cues-D8o-F2Bu.js"
         ],
         "originalByteSize": 418
@@ -911,7 +911,7 @@
         "fileName": "presto-playlist.cjs.entry.js",
         "imports": [
           "index-Dlg6qIxM.js",
-          "util-DccLYcrM.js"
+          "util-D2UELvKl.js"
         ],
         "originalByteSize": 9329
       },
@@ -1041,7 +1041,7 @@
         "fileName": "presto-action-bar_18.cjs.entry.js",
         "imports": [
           "index-Dlg6qIxM.js",
-          "util-DccLYcrM.js",
+          "util-D2UELvKl.js",
           "fittext-D3xDjTej.js",
           "cache-cues-ps1fLLit.js"
         ],
@@ -1058,9 +1058,9 @@
         "bundleId": "presto-player_4.cjs",
         "fileName": "presto-player_4.cjs.entry.js",
         "imports": [
-          "presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-DjFDL3vV.js",
+          "presto-player.presto-playlist-item.presto-playlist-overlay.presto-playlist-ui-DMdZer9m.js",
           "index-Dlg6qIxM.js",
-          "util-DccLYcrM.js",
+          "util-D2UELvKl.js",
           "cache-cues-ps1fLLit.js"
         ],
         "originalByteSize": 924
@@ -17267,13 +17267,13 @@
   "componentGraph": {
     "sc-presto-action-bar": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-action-bar-controller": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
@@ -17282,31 +17282,31 @@
     ],
     "sc-presto-audio": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-bunny": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-business-skin": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-cta-overlay": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-cta-overlay-controller": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
@@ -17316,25 +17316,25 @@
     ],
     "sc-presto-dynamic-overlay-ui": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-dynamic-overlays": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-email-overlay": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-email-overlay-controller": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
@@ -17344,26 +17344,26 @@
     ],
     "sc-presto-floating-pill-skin": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-modern-skin": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-muted-overlay": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-player": [
-      "p-CzaCFUic.js",
+      "p-DpRa5LaM.js",
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-player-button": [
@@ -17378,29 +17378,29 @@
     ],
     "sc-presto-playlist": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js"
+      "p-uVyEhhJv.js"
     ],
     "sc-presto-playlist-item": [
-      "p-CzaCFUic.js",
+      "p-DpRa5LaM.js",
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-playlist-overlay": [
-      "p-CzaCFUic.js",
+      "p-DpRa5LaM.js",
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-playlist-ui": [
-      "p-CzaCFUic.js",
+      "p-DpRa5LaM.js",
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-search-bar": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
@@ -17409,7 +17409,7 @@
     ],
     "sc-presto-stacked-skin": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
@@ -17424,13 +17424,13 @@
     ],
     "sc-presto-vimeo": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
     "sc-presto-youtube": [
       "p-BxRAfMA5.js",
-      "p-EuTDjLsB.js",
+      "p-uVyEhhJv.js",
       "p-G840BFTB.js",
       "p-D8o-F2Bu.js"
     ],
@@ -17495,14 +17495,17 @@
     ],
     "./src/components/core/player/functions/is.ts": [],
     "./src/components/core/player/functions/muted-autoplay.ts": [
-      "./src/components/core/player/functions/save-time"
+      "./src/components/core/player/functions/save-time",
+      "./src/util"
     ],
     "./src/components/core/player/functions/search-vtt.ts": [
       "./src/components/core/player/functions/cache-cues",
       "./src/components/core/player/functions/is",
       "./src/components/core/player/functions/util"
     ],
-    "./src/components/core/player/functions/transform-data.ts": [],
+    "./src/components/core/player/functions/transform-data.ts": [
+      "./src/util"
+    ],
     "./src/components/core/player/functions/util.ts": [
       "./src/components/core/player/functions/is"
     ],

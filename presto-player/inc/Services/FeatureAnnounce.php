@@ -7,11 +7,13 @@
 
 namespace PrestoPlayer\Services;
 
+use PrestoPlayer\Support\Utility;
+
 /**
  * Shows a one-time modal introducing the headline features of a release, one
- * slide each. Currently announces the Floating Pill skin and AI Abilities.
+ * slide each. Currently announces Presto Capture.
  *
- * @phpstan-type PrestoSlide array{art: string, title: string, text: string, cta?: string, url?: string, feats: array<int, array{icon: string, label: string}>}
+ * @phpstan-type PrestoSlide array{title: string, text: string, tag?: string, offer?: string, cta?: string, url?: string, external?: bool, feats: array<int, array{icon: string, label: string}>}
  */
 class FeatureAnnounce {
 
@@ -19,13 +21,13 @@ class FeatureAnnounce {
 	 * Bump this when announcing a different feature — a new id means everyone
 	 * sees the modal again, even people who dismissed the previous one.
 	 */
-	const ANNOUNCEMENT_ID = 'skins_abilities_v1';
+	const ANNOUNCEMENT_ID = 'capture_v1';
 
 	/**
 	 * The release that introduced the feature being announced. Sites already on
 	 * this version or newer never installed without it, so they don't need telling.
 	 */
-	const ANNOUNCED_IN_VERSION = '4.5.0';
+	const ANNOUNCED_IN_VERSION = '4.5.5';
 
 	/**
 	 * Last plugin version this install has seen. Empty on a fresh install.
@@ -146,9 +148,8 @@ class FeatureAnnounce {
 			return true;
 		}
 
-		// Every menu page hangs off the presto-dashboard slug, so the screen id
-		// carries it — toplevel_page_presto-dashboard and friends.
-		return false !== strpos( $screen->id, 'presto' );
+		// Exact screen ids only, so other presto-* plugins never match.
+		return Utility::isPrestoPlayerPage();
 	}
 
 	/**
@@ -157,56 +158,34 @@ class FeatureAnnounce {
 	 * @return array<int, PrestoSlide>
 	 */
 	protected function slides() {
-		$slides = array(
-			array(
-				'art'   => 'pill',
-				'title' => __( 'Controls that float over your video', 'presto-player' ),
-				'text'  => __( 'Floating Pill is a new built-in skin. The control bar lifts off the video edges into a frosted, rounded bar — the way QuickTime does it.', 'presto-player' ),
-				'feats' => array(
+		$slides = array();
+
+		// Same gate as the dashboard notice: only for people who can install it.
+		if ( Menu::showCapturePromo() ) {
+			$slides[] = array(
+				'tag'      => __( 'Just launched', 'presto-player' ),
+				'title'    => __( 'Presto Capture is here', 'presto-player' ),
+				'text'     => __( 'Let visitors record video, audio or their screen right on your site. No app to install.', 'presto-player' ),
+				'feats'    => array(
 					array(
-						'icon'  => 'pill',
-						'label' => __( 'Detached, frosted control bar', 'presto-player' ),
+						'icon'  => 'camera',
+						'label' => __( 'Camera, screen and voice in one recorder', 'presto-player' ),
 					),
 					array(
-						'icon'  => 'sliders',
-						'label' => __( 'Pick it from the Skin dropdown', 'presto-player' ),
+						'icon'  => 'link',
+						'label' => __( 'Works with SureCart, WooCommerce, SureForms and SureDash', 'presto-player' ),
 					),
 					array(
-						'icon'  => 'frame',
-						'label' => __( 'Set per preset, so nothing else moves', 'presto-player' ),
+						'icon'  => 'check',
+						'label' => __( 'Approve recordings before they go live', 'presto-player' ),
 					),
 				),
-			),
-		);
-
-		// The skin ships to every version the plugin supports; the Abilities API
-		// only exists on WP 6.9+. Announce it only where it exists, rather than
-		// suppressing the whole dialog.
-		if ( ! function_exists( 'wp_register_ability' ) ) {
-			return $slides;
+				'offer'    => __( 'Exciting launch offers are live. Grab special launch pricing for a limited time.', 'presto-player' ),
+				'cta'      => __( 'Get Presto Capture', 'presto-player' ),
+				'url'      => 'https://prestoplayer.com/presto-capture/pricing/?utm_source=plugin&utm_medium=announcement&utm_campaign=capture-promo',
+				'external' => true,
+			);
 		}
-
-		$slides[] = array(
-			'art'   => 'abilities',
-			'title' => __( 'Talk to your video library', 'presto-player' ),
-			'text'  => __( 'Connect Claude, ChatGPT or any MCP client to this site, then ask for what you want in plain words. You decide how much it is allowed to change.', 'presto-player' ),
-			'feats' => array(
-				array(
-					'icon'  => 'wand',
-					'label' => __( 'Create a video from a link', 'presto-player' ),
-				),
-				array(
-					'icon'  => 'chart',
-					'label' => __( 'Ask for your analytics', 'presto-player' ),
-				),
-				array(
-					'icon'  => 'shield',
-					'label' => __( 'Read-only until you allow more', 'presto-player' ),
-				),
-			),
-			'cta'   => __( 'Set up AI Abilities', 'presto-player' ),
-			'url'   => admin_url( 'admin.php?page=presto-dashboard&tab=Settings&section=mcp' ),
-		);
 
 		return $slides;
 	}
@@ -223,6 +202,15 @@ class FeatureAnnounce {
 
 		$slides = $this->slides();
 		$total  = count( $slides );
+
+		// Nothing to announce. For someone who can install plugins that means
+		// Capture is installed site-wide, so stop checking on every screen.
+		if ( 0 === $total ) {
+			if ( current_user_can( 'install_plugins' ) ) {
+				delete_option( self::PENDING_OPTION );
+			}
+			return;
+		}
 
 		?>
 		<div class="presto-announce" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'New in Presto Player', 'presto-player' ); ?>">
@@ -277,20 +265,18 @@ class FeatureAnnounce {
 
 		?>
 		<section class="presto-announce__slide" role="group" aria-roledescription="<?php esc_attr_e( 'slide', 'presto-player' ); ?>" aria-label="<?php echo esc_attr( $position ); ?>" <?php echo 1 === $index ? '' : 'hidden'; ?>>
-			<?php
-			if ( 'pill' === $slide['art'] ) {
-				$this->artPill();
-			} else {
-				$this->art();
-			}
-			?>
+			<?php $this->art(); ?>
 
 			<div class="presto-announce__body">
 				<p class="presto-announce__tag">
-					<span class="presto-announce__tag-new">
-						<?php esc_html_e( 'New in Presto Player', 'presto-player' ); ?>
-					</span>
-					<span class="presto-announce__tag-ver"><?php echo esc_html( $this->shortVersion() ); ?></span>
+					<?php if ( ! empty( $slide['tag'] ) ) : ?>
+						<span class="presto-announce__tag-new"><?php echo esc_html( $slide['tag'] ); ?></span>
+					<?php else : ?>
+						<span class="presto-announce__tag-new">
+							<?php esc_html_e( 'New in Presto Player', 'presto-player' ); ?>
+						</span>
+						<span class="presto-announce__tag-ver"><?php echo esc_html( $this->shortVersion() ); ?></span>
+					<?php endif; ?>
 				</p>
 
 				<h2 class="presto-announce__title"><?php echo esc_html( $slide['title'] ); ?></h2>
@@ -306,10 +292,20 @@ class FeatureAnnounce {
 					<?php endforeach; ?>
 				</ul>
 
+				<?php if ( ! empty( $slide['offer'] ) ) : ?>
+					<p class="presto-announce__offer">
+						<?php $this->icon( 'tag' ); ?>
+						<span><?php echo esc_html( $slide['offer'] ); ?></span>
+					</p>
+				<?php endif; ?>
+
 				<div class="presto-announce__actions">
 					<?php if ( ! empty( $slide['cta'] ) && ! empty( $slide['url'] ) ) : ?>
-						<a class="presto-announce__cta" href="<?php echo esc_url( $slide['url'] ); ?>">
+						<a class="presto-announce__cta" href="<?php echo esc_url( $slide['url'] ); ?>"<?php echo empty( $slide['external'] ) ? '' : ' target="_blank" rel="noopener noreferrer"'; ?>>
 							<?php echo esc_html( $slide['cta'] ); ?>
+							<?php if ( ! empty( $slide['external'] ) ) : ?>
+								<span class="screen-reader-text"><?php esc_html_e( '(opens in a new tab)', 'presto-player' ); ?></span>
+							<?php endif; ?>
 							<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false"><path d="M4 10h11m-4.5-4.5L15 10l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
 						</a>
 					<?php endif; ?>
@@ -330,12 +326,10 @@ class FeatureAnnounce {
 	 */
 	protected function icon( $name ) {
 		$paths = array(
-			'wand'    => '<path d="M4 16l9-9m-2-3l.9 2.1L14 7l-2.1.9L11 10l-.9-2.1L8 7l2.1-.9zM16 12l.6 1.4L18 14l-1.4.6L16 16l-.6-1.4L14 14l1.4-.6z"/>',
-			'chart'   => '<path d="M4 16V9m4 7V5m4 11v-5m4 5V8"/>',
-			'shield'  => '<path d="M10 3.5l5 1.8v4.2c0 3.1-2 5.6-5 7-3-1.4-5-3.9-5-7V5.3z"/><path d="M7.8 10.2L9.4 12l3-3.4"/>',
-			'pill'    => '<rect x="2.5" y="7" width="15" height="6" rx="3"/><path d="M6.3 10h1.1m3.2 0h4.1"/>',
-			'sliders' => '<path d="M4 7.5h12M4 12.5h12"/><circle cx="8" cy="7.5" r="1.7"/><circle cx="13" cy="12.5" r="1.7"/>',
-			'frame'   => '<path d="M4 8V5.5A1.5 1.5 0 015.5 4H8m4 0h2.5A1.5 1.5 0 0116 5.5V8m0 4v2.5a1.5 1.5 0 01-1.5 1.5H12m-4 0H5.5A1.5 1.5 0 014 14.5V12"/>',
+			'camera' => '<rect x="2.5" y="6" width="11" height="8" rx="1.5"/><path d="M13.5 9l4-2.2v6.4l-4-2.2"/>',
+			'link'   => '<path d="M8.5 11.5l3-3M7 9.5l-1.5 1.5a2.5 2.5 0 003.5 3.5l1.5-1.5M13 10.5l1.5-1.5A2.5 2.5 0 0011 5.5L9.5 7"/>',
+			'tag'    => '<path d="M3.5 10.2V4.5a1 1 0 011-1h5.7l6.3 6.3-6.7 6.7z"/><circle cx="7" cy="7" r="1"/>',
+			'check'  => '<circle cx="10" cy="10" r="6.5"/><path d="M7.4 10.2l1.8 1.8 3.4-3.6"/>',
 		);
 
 		if ( empty( $paths[ $name ] ) ) {
@@ -419,67 +413,16 @@ class FeatureAnnounce {
 	}
 
 	/**
-	 * Illustration: a video frame with the new control bar floating over it, and
-	 * the Skin dropdown that switches it on.
-	 *
-	 * Sample content is intentionally not translatable — see art().
-	 *
-	 * @return void
-	 */
-	protected function artPill() {
-		?>
-		<div class="presto-announce__art" aria-hidden="true">
-			<div class="presto-announce__frame">
-				<span class="presto-announce__skinpick">Skin <em>Floating Pill</em></span>
-
-				<div class="presto-announce__pill">
-					<span class="presto-announce__pill-play"></span>
-					<span class="presto-announce__pill-bar"><i></i></span>
-					<span class="presto-announce__pill-time">1:24 / 3:38</span>
-					<span class="presto-announce__pill-dot"></span>
-					<span class="presto-announce__pill-dot"></span>
-				</div>
-			</div>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Illustration: the Media Hub list with an assistant adding a video to it.
-	 *
-	 * Sample content is intentionally not translatable. It is a product mock
-	 * behind aria-hidden — the same as a screenshot — so translating it would
-	 * only add contextless strings to the .pot file.
+	 * Illustration: the Presto Capture launch cover from prestoplayer.com,
+	 * bundled so the admin never loads a remote image. Decorative: the
+	 * heading below says the same thing.
 	 *
 	 * @return void
 	 */
 	protected function art() {
 		?>
-		<div class="presto-announce__art" aria-hidden="true">
-			<ul class="presto-announce__list">
-				<li>
-					<span>Onboarding &middot; Lesson 1</span>
-					<em>YouTube &middot; 4:21</em>
-				</li>
-				<li>
-					<span>Onboarding &middot; Lesson 2</span>
-					<em>Bunny &middot; 12:04</em>
-				</li>
-				<li class="presto-announce__list-new">
-					<span>Product Demo 2026</span>
-					<em>YouTube &middot; 3:38</em>
-				</li>
-			</ul>
-
-			<div class="presto-announce__chat">
-				<p class="presto-announce__chat-who">Claude</p>
-				<p class="presto-announce__chat-ask">Add this video as &ldquo;Product Demo 2026&rdquo; and give me the shortcode.</p>
-				<p class="presto-announce__chat-done">Done &mdash; [presto_player id=4182]</p>
-				<p class="presto-announce__chips">
-					<span>create-video-youtube</span>
-					<span>get-video-shortcode</span>
-				</p>
-			</div>
+		<div class="presto-announce__art">
+			<img src="<?php echo esc_url( trailingslashit( PRESTO_PLAYER_PLUGIN_URL ) . 'img/presto-capture-cover.jpg' ); ?>" width="960" height="540" alt="">
 		</div>
 		<?php
 	}
@@ -501,6 +444,7 @@ class FeatureAnnounce {
 				--presto-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
 				position: fixed;
+				font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
 				inset: 0;
 				z-index: 160000;
 				display: flex;
@@ -518,10 +462,10 @@ class FeatureAnnounce {
 				position: relative;
 				overflow: hidden;
 				width: 100%;
-				max-width: 520px;
+				max-width: 480px;
 				/* Centres while allowing the overlay to scroll instead of clipping. */
 				margin: auto;
-				border-radius: 16px;
+				border-radius: 20px;
 				background: #fff;
 				/* Layered rather than one big blur — reads lifted, not stamped on. */
 				box-shadow:
@@ -558,270 +502,59 @@ class FeatureAnnounce {
 				animation: presto-announce-done .24s ease both;
 			}
 
-			/* A product shot in markup, matching the landing page: the library list
-			with an assistant working against it. Deliberately dark so the graphics
-			read as a separate section from the content below. */
+			/* The launch cover, edge to edge, so it reads as the hero of the card. */
 			.presto-announce__art {
-				position: relative;
-				padding: 28px 26px 26px;
-				background:
-					radial-gradient( 82% 122% at 4% -14%, rgba( 154, 32, 248, .42 ), transparent 62% ),
-					radial-gradient( 70% 108% at 99% -6%, rgba( 48, 88, 229, .4 ), transparent 60% ),
-					#0D0F1E;
+				line-height: 0;
+				background: #0D0F1E;
 			}
 
-			/* Stand-in for the video itself, so the bar below has something to float
-			over — the whole point of the skin. */
-			.presto-announce__frame {
-				position: relative;
-				aspect-ratio: 16 / 9;
-				border-radius: 10px;
-				background:
-					radial-gradient( 58% 86% at 74% 16%, rgba( 154, 32, 248, .45 ), transparent 64% ),
-					linear-gradient( 158deg, #38416F, #1B2040 60%, #12142A );
-				box-shadow: 0 12px 30px -14px rgba( 5, 6, 15, .75 );
-			}
-
-			/* Where you turn it on: the Skin dropdown in preset settings. */
-			.presto-announce__skinpick {
-				position: absolute;
-				top: 12px;
-				left: 12px;
-				display: inline-flex;
-				align-items: center;
-				gap: 7px;
-				padding: 5px 9px;
-				border-radius: 7px;
-				background: #fff;
-				box-shadow: 0 10px 24px -12px rgba( 5, 6, 15, .8 );
-				font-size: 10.5px;
-				color: var( --presto-muted );
-			}
-
-			.presto-announce__skinpick em {
-				font-style: normal;
-				font-weight: 600;
-				color: var( --presto-ink );
-			}
-
-			.presto-announce__skinpick em::after {
-				content: "\00a0\25BE";
-				color: var( --presto-muted );
-			}
-
-			/* Inset on every side and frosted — detached from the video, not welded
-			to its bottom edge. */
-			.presto-announce__pill {
-				position: absolute;
-				right: 12px;
-				bottom: 12px;
-				left: 12px;
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				padding: 8px 12px;
-				border: 1px solid rgba( 255, 255, 255, .22 );
-				border-radius: 999px;
-				background: rgba( 255, 255, 255, .16 );
-				backdrop-filter: blur( 10px );
-				box-shadow: 0 10px 24px -12px rgba( 5, 6, 15, .85 );
-				animation: presto-announce-chat .45s cubic-bezier( .2, .8, .2, 1 ) .4s both;
-			}
-
-			.presto-announce__pill-play {
-				flex: none;
-				width: 0;
-				height: 0;
-				border-style: solid;
-				border-width: 5px 0 5px 8px;
-				border-color: transparent transparent transparent #fff;
-			}
-
-			.presto-announce__pill-bar {
-				flex: 1;
-				height: 3px;
-				border-radius: 2px;
-				background: rgba( 255, 255, 255, .3 );
-			}
-
-			.presto-announce__pill-bar i {
+			.presto-announce__art img {
 				display: block;
-				width: 38%;
-				height: 100%;
-				border-radius: 2px;
-				background: #fff;
-			}
-
-			.presto-announce__pill-time {
-				flex: none;
-				font-family: var( --presto-mono );
-				font-size: 10px;
-				color: rgba( 255, 255, 255, .92 );
-			}
-
-			/* Volume and fullscreen, abstracted — naming them would only add noise. */
-			.presto-announce__pill-dot {
-				flex: none;
-				width: 10px;
-				height: 10px;
-				border-radius: 3px;
-				background: rgba( 255, 255, 255, .55 );
-			}
-
-			.presto-announce__list {
-				margin: 0;
-				padding: 6px;
-				border-radius: 10px;
-				background: #fff;
-				box-shadow: 0 12px 30px -14px rgba( 5, 6, 15, .75 );
-				list-style: none;
-			}
-
-			.presto-announce__list li {
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				gap: 12px;
-				margin: 0;
-				padding: 9px 10px;
-				border-radius: 7px;
-				font-size: 12.5px;
-				color: var( --presto-ink );
-			}
-
-			.presto-announce__list em {
-				flex: none;
-				font-family: var( --presto-mono );
-				font-size: 10.5px;
-				font-style: normal;
-				color: var( --presto-muted );
-			}
-
-			/* The row the assistant just created. */
-			.presto-announce__list-new {
-				background: rgba( 48, 88, 229, .07 );
-				font-weight: 600;
-				animation: presto-announce-row .45s ease 1.5s both;
-			}
-
-			.presto-announce__chat {
-				position: relative;
-				width: 78%;
-				margin: -16px 0 0 auto;
-				padding: 13px 14px;
-				border-radius: 11px;
-				background: #fff;
-				box-shadow: 0 16px 36px -14px rgba( 5, 6, 15, .8 );
-				animation: presto-announce-chat .45s cubic-bezier( .2, .8, .2, 1 ) .5s both;
-			}
-
-			.presto-announce__chat-who {
-				display: flex;
-				align-items: center;
-				gap: 7px;
-				margin: 0 0 9px;
-				font-size: 11.5px;
-				font-weight: 600;
-				color: var( --presto-ink );
-			}
-
-			.presto-announce__chat-who::before {
-				content: "";
-				width: 16px;
-				height: 16px;
-				border-radius: 5px;
-				background: linear-gradient( 135deg, var( --presto-violet ), var( --presto-blue ) );
-			}
-
-			.presto-announce__chat-ask {
-				margin: 0 0 8px;
-				padding: 8px 10px;
-				border-radius: 7px;
-				background: rgba( 16, 18, 35, .04 );
-				font-size: 11.5px;
-				line-height: 1.5;
-				color: var( --presto-ink );
-			}
-
-			.presto-announce__chat-done {
-				margin: 0 0 9px;
-				font-family: var( --presto-mono );
-				font-size: 10.5px;
-				line-height: 1.5;
-				color: var( --presto-muted );
-				animation: presto-announce-done .4s ease 1.5s both;
-			}
-
-			/* The abilities that ran — named, because that is what the feature is. */
-			.presto-announce__chips {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 6px;
-				margin: 0;
-				animation: presto-announce-done .4s ease 1.7s both;
-			}
-
-			.presto-announce__chips span {
-				padding: 3px 7px;
-				border-radius: 5px;
-				background: #ECFDF3;
-				font-family: var( --presto-mono );
-				font-size: 10px;
-				color: #067647;
+				width: 100%;
+				height: auto;
 			}
 
 			.presto-announce__body {
-				padding: 24px 26px 22px;
+				padding: 24px 28px 20px;
 			}
 
-			/* Machine voice: version and feature name share the mono face. */
 			.presto-announce__tag {
 				display: flex;
 				align-items: center;
 				gap: 8px;
-				margin: 0 0 12px;
-				font-family: var( --presto-mono );
-				font-size: 10.5px;
+				margin: 0 0 10px;
+				font-size: 12px;
 				color: var( --presto-muted );
 			}
 
 			.presto-announce__tag-new {
-				padding: 3px 7px;
-				border-radius: 4px;
+				padding: 3px 10px;
+				border-radius: 999px;
 				background: rgba( 48, 88, 229, .09 );
 				color: var( --presto-blue );
 				font-weight: 600;
-				letter-spacing: .06em;
-				text-transform: uppercase;
-			}
-
-			.presto-announce__tag-name::before {
-				content: "\00b7";
-				margin-right: 8px;
-				opacity: .45;
 			}
 
 			.presto-announce__title {
-				margin: 0 0 9px;
-				font-size: 25px;
-				font-weight: 640;
-				line-height: 1.18;
-				letter-spacing: -.026em;
+				margin: 0 0 8px;
+				font-size: 26px;
+				font-weight: 700;
+				line-height: 1.15;
+				letter-spacing: -.022em;
 				color: var( --presto-ink );
 			}
 
 			.presto-announce__text {
-				margin: 0 0 18px;
-				font-size: 13.5px;
-				line-height: 1.64;
+				margin: 0 0 20px;
+				font-size: 14px;
+				line-height: 1.5;
 				color: var( --presto-muted );
 			}
 
-			/* Two features side by side, the way the settings screen lists them. */
 			.presto-announce__feats {
 				display: flex;
-				flex-wrap: wrap;
-				gap: 10px 26px;
+				flex-direction: column;
+				gap: 12px;
 				margin: 0 0 20px;
 				padding: 0;
 				list-style: none;
@@ -830,35 +563,61 @@ class FeatureAnnounce {
 			.presto-announce__feats li {
 				display: flex;
 				align-items: center;
-				gap: 8px;
+				gap: 12px;
 				margin: 0;
-				font-size: 12.5px;
+				font-size: 13.5px;
 				line-height: 1.4;
 				color: var( --presto-ink );
 			}
 
+			/* Icon tiles: a tinted square, so the list scans at a glance. */
 			.presto-announce__feats svg {
 				flex: none;
+				box-sizing: content-box;
+				padding: 6px;
+				border-radius: 8px;
+				background: rgba( 48, 88, 229, .08 );
 				color: var( --presto-blue );
 			}
 
-			/* CTA left, dismiss right. */
-			.presto-announce__actions {
+			/* The launch offer, set apart so it reads as the reason to act now. */
+			.presto-announce__offer {
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
-				gap: 12px;
+				gap: 10px;
+				margin: 0 0 20px;
+				padding: 12px 14px;
+				border-radius: 12px;
+				background: linear-gradient( 90deg, rgba( 154, 32, 248, .08 ), rgba( 48, 88, 229, .08 ) );
+				font-size: 13px;
+				font-weight: 600;
+				line-height: 1.4;
+				color: #4A2BD6;
+			}
+
+			.presto-announce__offer svg {
+				flex: none;
+			}
+
+			/* One primary action, full width; the way out sits quietly below it. */
+			.presto-announce__actions {
+				display: flex;
+				flex-direction: column;
+				align-items: stretch;
+				gap: 4px;
 			}
 
 			.presto-announce__close {
-				padding: 11px 2px;
+				min-height: 44px;
+				padding: 0 12px;
 				border: 0;
+				border-radius: 999px;
 				background: none;
 				color: var( --presto-muted );
-				font-size: 13px;
+				font-size: 13.5px;
 				line-height: 1;
 				cursor: pointer;
-				transition: color .16s ease;
+				transition: color .2s ease;
 			}
 
 			.presto-announce__close:hover {
@@ -868,18 +627,20 @@ class FeatureAnnounce {
 			.presto-announce__cta {
 				display: inline-flex;
 				align-items: center;
-				gap: 7px;
-				padding: 11px 16px;
+				justify-content: center;
+				gap: 8px;
+				min-height: 44px;
+				padding: 0 24px;
 				border: 0;
-				border-radius: 8px;
+				border-radius: 999px;
 				background: var( --presto-blue );
 				color: #fff;
-				font-size: 13px;
+				font-size: 14px;
 				font-weight: 600;
 				line-height: 1;
 				text-decoration: none;
-				box-shadow: 0 6px 16px -8px rgba( 48, 88, 229, .7 );
-				transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+				box-shadow: 0 8px 20px -10px rgba( 48, 88, 229, .8 );
+				transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
 			}
 
 			.presto-announce__cta:hover,
@@ -889,10 +650,10 @@ class FeatureAnnounce {
 				box-shadow: 0 0 0 4px rgba( 48, 88, 229, .16 );
 			}
 
-			/* The arrow leans forward on hover — the only movement in the card. */
+			/* The arrow leans forward on hover, the only movement in the card. */
 			.presto-announce__cta:hover svg {
 				transform: translateX( 2px );
-				transition: transform .16s ease;
+				transition: transform .2s ease;
 			}
 
 			/* Slide paging, under a hairline so it reads as chrome, not content. */
@@ -945,20 +706,21 @@ class FeatureAnnounce {
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				width: 28px;
-				height: 28px;
+				width: 32px;
+				height: 32px;
 				padding: 0;
 				border: 0;
 				border-radius: 50%;
-				background: rgba( 255, 255, 255, .12 );
+				background: rgba( 16, 18, 35, .6 );
+				backdrop-filter: blur( 8px );
 				color: #fff;
 				cursor: pointer;
-				transition: background-color .16s ease;
+				transition: background-color .16s ease, color .16s ease;
 			}
 
 			.presto-announce__x:hover {
-				background: rgba( 255, 255, 255, .24 );
-				color: #fff;
+				background: #E4E6EB;
+				color: var( --presto-ink );
 			}
 
 			.presto-announce__x:focus-visible,
@@ -977,24 +739,12 @@ class FeatureAnnounce {
 				from { opacity: 0; transform: translateY( 14px ) scale( .98 ); }
 			}
 
-			@keyframes presto-announce-chat {
-				from { opacity: 0; transform: translateY( 10px ) scale( .97 ); }
-			}
-
 			@keyframes presto-announce-done {
 				from { opacity: 0; }
 			}
 
-			@keyframes presto-announce-row {
-				from { background-color: transparent; }
-			}
-
 			@media ( max-width: 600px ) {
-				.presto-announce__art { padding: 20px 18px 18px; }
-				.presto-announce__chat { width: 100%; margin-top: 12px; }
-				.presto-announce__pill { gap: 7px; padding: 7px 10px; }
-				.presto-announce__pill-time { font-size: 9px; }
-				.presto-announce__body { padding: 20px 18px 18px; }
+				.presto-announce__body { padding: 20px 20px 16px; }
 				.presto-announce__title { font-size: 21px; }
 				.presto-announce__nav { padding: 10px 18px 14px; }
 			}
@@ -1002,12 +752,7 @@ class FeatureAnnounce {
 			@media ( prefers-reduced-motion: reduce ) {
 				.presto-announce,
 				.presto-announce__box,
-				.presto-announce__slide,
-				.presto-announce__pill,
-				.presto-announce__chat,
-				.presto-announce__chat-done,
-				.presto-announce__chips,
-				.presto-announce__list-new {
+				.presto-announce__slide {
 					animation: none;
 				}
 			}
@@ -1140,6 +885,12 @@ class FeatureAnnounce {
 					cta.addEventListener( "click", function( event ) {
 						event.preventDefault();
 						var href = this.href;
+						// External offer: open it in its own tab and stay here.
+						if ( "_blank" === this.target ) {
+							window.open( href, "_blank", "noopener" );
+							close();
+							return;
+						}
 						teardown();
 						dismiss().catch( function() {} ).then( function() {
 							window.location.assign( href );

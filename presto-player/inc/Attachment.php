@@ -23,6 +23,13 @@ class Attachment {
 	protected $is_premium;
 
 	/**
+	 * Routes of the REST requests being handled right now.
+	 *
+	 * @var string[]
+	 */
+	protected static $rest_routes = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @param bool $is_premium Whether the premium version is active.
@@ -41,10 +48,13 @@ class Attachment {
 			add_action( 'admin_notices', array( $this, 'checkServer' ) );
 		}
 		add_action( 'wp_get_attachment_url', array( $this, 'replaceLink' ), 10, 2 );
+		add_filter( 'get_the_guid', array( $this, 'replaceGuid' ), 10, 2 );
 		add_action( 'query_vars', array( $this, 'addQueryVars' ) );
 		add_action( 'generate_rewrite_rules', array( $this, 'customRewriteRules' ) );
 		add_action( 'template_redirect', array( $this, 'loadVirtualPage' ) );
 		add_action( 'wp_ajax_presto_player_load_user_video', array( $this, 'refreshAjaxTempSecurityUser' ) );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'flagRestRequest' ), 10, 3 );
+		add_filter( 'rest_request_after_callbacks', array( $this, 'unflagRestRequest' ) );
 
 		return $this;
 	}
@@ -72,8 +82,10 @@ class Attachment {
 		if ( 'private-hosted' === $type ) {
 			if ( isset( $_POST['id'] ) ) {
 				$post_id = (int) $_POST['id'];
-				$this->setVideoTransient( (int) $post_id );
-				wp_send_json_success( $this->getSrc( (int) $post_id, true ) );
+				if ( ! current_user_can( 'edit_post', $post_id ) ) {
+					wp_send_json_error( 'forbidden', 403 );
+				}
+				wp_send_json_success( self::streamLink( $post_id ) );
 			}
 		}
 
@@ -200,6 +212,9 @@ class Attachment {
 	 * @return void
 	 */
 	public function setVideoTransient( $post_id ) {
+		if ( ! get_current_user_id() ) {
+			return;
+		}
 		$videos   = (array) get_transient( $this->getTransientKey() );
 		$videos[] = sanitize_text_field( $post_id );
 
@@ -208,17 +223,21 @@ class Attachment {
 	}
 
 	/**
-	 * Gets the source URL for an attachment.
+	 * Gets the source URL for an attachment shown in a player. A private file
+	 * gets a link the current user can open, wherever the player renders.
 	 *
 	 * @param int  $id      The attachment ID.
 	 * @param bool $private Whether to return the private (protected) URL.
 	 * @return string|false
 	 */
 	public static function getSrc( $id, $private = false ) {
-		if ( $private ) {
-			return self::getPrivateSrc( $id );
+		if ( ! $private ) {
+			$url = self::getPublicSrc( $id );
+			if ( ! self::isPrivateUrl( $url ) ) {
+				return $url;
+			}
 		}
-		return wp_get_attachment_url( $id );
+		return self::playerLink( $id );
 	}
 
 	/**
@@ -240,32 +259,122 @@ class Attachment {
 	 * Determines whether an attachment is private.
 	 *
 	 * @param int $id The attachment ID.
-	 * @return int|false Position of the marker in the URL, or false if public.
+	 * @return bool
 	 */
 	public static function isPrivate( $id ) {
-		return strpos( wp_get_attachment_url( $id ), 'video-src' );
+		return self::isPrivateUrl( self::getPublicSrc( $id ) );
 	}
 
 	/**
-	 * Gets the private (token-protected) source URL for an attachment.
+	 * Whether a URL points into the private folder.
+	 *
+	 * @param mixed $url The URL.
+	 * @return bool
+	 */
+	protected static function isPrivateUrl( $url ) {
+		return false !== stripos( (string) $url, 'presto-player-private' );
+	}
+
+	/**
+	 * Nonce action for one attachment's stream link, so a token only opens
+	 * the video it was minted for.
+	 *
+	 * @param int $id The attachment ID.
+	 * @return string
+	 */
+	public static function tokenAction( $id ) {
+		return 'presto-player-user-token-' . (int) $id;
+	}
+
+	/**
+	 * Gets a stream link for a private file and lets the current user open
+	 * it, for a player shown to them.
 	 *
 	 * @param int $id The attachment ID.
 	 * @return string
 	 */
 	public static function getPrivateSrc( $id ) {
-		if ( ! function_exists( 'wp_create_nonce' ) ) {
-			return '';
-		}
-		// set temporary user transient for access for 1 hour.
 		( new self() )->setVideoTransient( $id );
-		if ( ! get_option( 'permalink_structure' ) ) {
-			return sprintf( site_url( '?presto-player-video=%d&presto-player-token=%s' ), $id, wp_create_nonce( 'presto-player-user-token' ) );
-		}
-		return sprintf( site_url( 'video-src/%s/%d' ), wp_create_nonce( 'presto-player-user-token' ), $id );
+		return self::streamLink( $id );
 	}
 
 	/**
-	 * Replaces attachment link
+	 * A stream link for a private file. It only opens for a user who can edit
+	 * the file, or who was shown it in a player (getPrivateSrc()).
+	 *
+	 * @param int $id The attachment ID.
+	 * @return string
+	 */
+	public static function streamLink( $id ) {
+		if ( ! function_exists( 'wp_create_nonce' ) ) {
+			return '';
+		}
+		$token = wp_create_nonce( self::tokenAction( $id ) );
+		if ( ! get_option( 'permalink_structure' ) ) {
+			return sprintf( site_url( '?presto-player-video=%d&presto-player-token=%s' ), $id, $token );
+		}
+		return sprintf( site_url( 'video-src/%s/%d' ), $token, $id );
+	}
+
+	/**
+	 * Notes the REST request being answered (internal ones included), so
+	 * replaceLink() does not let a user open a file they only asked for.
+	 *
+	 * @param mixed                $response Response, or null.
+	 * @param array<string, mixed> $handler  Route handler.
+	 * @param \WP_REST_Request     $request  Request.
+	 * @return mixed
+	 */
+	public function flagRestRequest( $response, $handler, $request ) {
+		self::$rest_routes[] = $request instanceof \WP_REST_Request ? $request->get_route() : '';
+		return $response;
+	}
+
+	/**
+	 * Clears the REST request flag.
+	 *
+	 * @param mixed $response Response.
+	 * @return mixed
+	 */
+	public function unflagRestRequest( $response ) {
+		array_pop( self::$rest_routes );
+		return $response;
+	}
+
+	/**
+	 * A player's link, granted to the viewer only when the content around it
+	 * is published: anyone who can write a draft may put any video id in it.
+	 * The block renderer never grants, as it renders whatever the user sends.
+	 *
+	 * @param int $id The attachment ID.
+	 * @return string
+	 */
+	protected static function playerLink( $id ) {
+		$post  = get_post();
+		$grant = ! preg_grep( '#^/wp/v2/block-renderer/#', self::$rest_routes ) && ( ! $post || 'publish' === get_post_status( $post ) );
+		return $grant ? self::getPrivateSrc( $id ) : self::streamLink( $id );
+	}
+
+	/**
+	 * Whether this request may show a file for an id the user picked: admin
+	 * screens, AJAX, REST, XML-RPC, feeds, and the file shown as content
+	 * itself (its attachment page, or a search listing).
+	 *
+	 * @param int $post_id The attachment post ID.
+	 * @return bool
+	 */
+	protected static function isLookup( $post_id ) {
+		return is_admin()
+			|| ! empty( self::$rest_routes )
+			|| ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST )
+			|| ( did_action( 'wp' ) && is_feed() )
+			|| (int) get_the_ID() === (int) $post_id;
+	}
+
+	/**
+	 * Replaces a private file's URL with a stream link, never the raw path,
+	 * which nginx does not protect. On a lookup the link only opens for
+	 * users who can edit the file.
 	 *
 	 * @param string $url     The attachment URL.
 	 * @param int    $post_id The attachment post ID.
@@ -274,16 +383,39 @@ class Attachment {
 	public function replaceLink( $url, $post_id ) {
 		global $presto_override_private_url;
 
-		// only replace for our folder.
-		if ( ! stristr( $url, 'presto-player-private' ) ) {
+		if ( $presto_override_private_url || ! self::isPrivateUrl( $url ) ) {
 			return $url;
 		}
 
-		if ( ! $presto_override_private_url ) {
-			return self::getPrivateSrc( $post_id );
-		} else {
-			return $url;
+		return self::isLookup( $post_id ) ? self::streamLink( $post_id ) : self::playerLink( $post_id );
+	}
+
+	/**
+	 * A private file's guid is its raw path (REST guid.rendered, feeds), so
+	 * it becomes the file's stable attachment URL instead.
+	 *
+	 * @param string $guid    The post guid.
+	 * @param int    $post_id The post ID.
+	 * @return string
+	 */
+	public function replaceGuid( $guid, $post_id ) {
+		return self::isPrivateUrl( $guid ) ? add_query_arg( 'attachment_id', (int) $post_id, home_url( '/' ) ) : $guid;
+	}
+
+	/**
+	 * Whether the current user may stream a file with a token: the token was
+	 * minted for that file, and they can edit it or were shown it in a player.
+	 *
+	 * @param int    $attachment_id The attachment post ID.
+	 * @param string $token         The security token.
+	 * @return bool
+	 */
+	public function canStream( $attachment_id, $token ) {
+		if ( $attachment_id <= 0 || ! wp_verify_nonce( $token, self::tokenAction( $attachment_id ) ) ) {
+			return false;
 		}
+		return current_user_can( 'edit_post', $attachment_id )
+			|| in_array( (string) $attachment_id, (array) get_transient( $this->getTransientKey() ), true );
 	}
 
 	/**
@@ -295,13 +427,10 @@ class Attachment {
 	 * @return void
 	 */
 	public function checkAndLoadStream( $current_user, $attachment_id, $token ) {
-		$security_token     = isset( $token ) ? wp_verify_nonce( $token, 'presto-player-user-token' ) : false;
-		$temp_security_user = get_transient( $this->getTransientKey() );
-
 		/**
 		 * Start video stream with the correct video SRC only in case of pass security rules
 		 */
-		if ( $security_token && $temp_security_user && $attachment_id > 0 && in_array( $attachment_id, $temp_security_user ) ) {
+		if ( $this->canStream( $attachment_id, $token ) ) {
 			$video_file = get_attached_file( $attachment_id );
 			$file_type  = wp_check_filetype( $video_file );
 

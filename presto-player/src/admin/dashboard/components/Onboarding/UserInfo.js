@@ -6,6 +6,7 @@ import {
 	Container,
 	Input,
 	Checkbox,
+	Label,
 	toast,
 } from '@bsf/force-ui';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
@@ -37,7 +38,8 @@ const UserInfo = ( {
 					firstName: formData.firstName,
 					lastName: formData.lastName,
 					email: formData.email,
-					optIn: formData.optIn,
+					subscribe: formData.subscribe,
+					usageOptIn: formData.usageOptIn,
 				},
 			} );
 		} catch ( error ) {
@@ -113,31 +115,56 @@ const UserInfo = ( {
 						/>
 					</div>
 
-					{ /* Opt-In Checkbox */ }
-					<div className="col-span-2 flex items-start gap-2 [&>div]:mt-[1px]">
-						<Checkbox
-							size="sm"
-							id="optIn"
-							checked={ formData.optIn }
-							onChange={ ( checked ) => updateField( 'optIn', checked ) }
-						/>
-						<label htmlFor="optIn" className="cursor-pointer">
-							<Text size={ 14 } weight={ 400 } color="secondary">
-								{ __(
-									'Get notified about updates, tips and new features. Plus help us improve by sharing how you use the plugin.',
-									'presto-player'
-								) }{ ' ' }
-								<a
-									href="https://prestoplayer.com/share-usage-data/"
-									target="_blank"
-									rel="noopener noreferrer"
-									className="text-text-secondary underline"
-									onClick={ ( e ) => e.stopPropagation() }
-								>
-									{ __( 'Learn more', 'presto-player' ) }
-								</a>
-							</Text>
-						</label>
+					{ /* Communication Preferences */ }
+					<div
+						className="col-span-2 flex flex-col gap-3"
+						role="group"
+						aria-labelledby="communicationPreferences"
+					>
+						<Label tag="span" size="sm" id="communicationPreferences">
+							{ __( 'Communication preferences', 'presto-player' ) }
+						</Label>
+						<div className="flex items-start gap-2 [&>div]:mt-[1px]">
+							<Checkbox
+								size="sm"
+								id="subscribe"
+								checked={ formData.subscribe }
+								onChange={ ( checked ) => updateField( 'subscribe', checked ) }
+							/>
+							<label htmlFor="subscribe" className="cursor-pointer">
+								<Text size={ 14 } weight={ 400 } color="secondary">
+									{ __(
+										'Subscribe for email updates about products and new features',
+										'presto-player'
+									) }
+								</Text>
+							</label>
+						</div>
+						<div className="flex items-start gap-2 [&>div]:mt-[1px]">
+							<Checkbox
+								size="sm"
+								id="usageOptIn"
+								checked={ formData.usageOptIn }
+								onChange={ ( checked ) => updateField( 'usageOptIn', checked ) }
+							/>
+							<label htmlFor="usageOptIn" className="cursor-pointer">
+								<Text size={ 14 } weight={ 400 } color="secondary">
+									{ __(
+										'Stay in the loop and help shape Presto Player! Help us build a better Presto Player by sharing how you use the plugin.',
+										'presto-player'
+									) }{ ' ' }
+									<a
+										href="https://prestoplayer.com/share-usage-data/"
+										target="_blank"
+										rel="noopener noreferrer"
+										className="text-text-secondary underline"
+										onClick={ ( e ) => e.stopPropagation() }
+									>
+										{ __( 'Learn more', 'presto-player' ) }
+									</a>
+								</Text>
+							</label>
+						</div>
 					</div>
 				</div>
 

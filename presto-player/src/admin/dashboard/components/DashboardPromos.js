@@ -3,6 +3,8 @@ import { useLocation } from '../router/router';
 import { isPromoDismissed } from './PromoBanner';
 import McpPromoBanner, { MCP_PROMO_KEY } from './McpPromoBanner';
 import SkinPromoBanner, { SKIN_PROMO_KEY } from './SkinPromoBanner';
+import CapturePromoBanner, { CAPTURE_PROMO_KEY } from './CapturePromoBanner';
+import { isCapturePromoAvailable } from './capturePromo';
 
 /**
  * Picks which feature promo sits under the navbar on the Dashboard home. Only
@@ -32,6 +34,12 @@ const DashboardPromos = () => {
 	// just closed reads as the X being broken; it waits for the next load.
 	if ( closed.size ) {
 		return null;
+	}
+
+	if ( isCapturePromoAvailable() && ! isHidden( CAPTURE_PROMO_KEY ) ) {
+		return (
+			<CapturePromoBanner onDismiss={ () => dismiss( CAPTURE_PROMO_KEY ) } />
+		);
 	}
 
 	// The MCP section reads /wp/v2/settings and needs the Abilities API, so

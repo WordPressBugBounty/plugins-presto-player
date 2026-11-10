@@ -126,28 +126,31 @@ class Onboarding {
 					return current_user_can( 'manage_options' );
 				},
 				'args'                => array(
-					'firstName' => array(
+					'firstName'  => array(
 						'type'              => 'string',
 						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'lastName'  => array(
+					'lastName'   => array(
 						'type'              => 'string',
 						'required'          => false,
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'email'     => array(
+					'email'      => array(
 						'type'              => 'string',
-						'required'          => true,
-						'format'            => 'email',
+						'required'          => false,
+						'default'           => '',
 						'sanitize_callback' => 'sanitize_email',
-						'validate_callback' => function ( $value ) {
-							return is_string( $value ) && is_email( $value );
-						},
+						'validate_callback' => 'rest_validate_request_arg',
 					),
-					// Explicit boolean. REST coerces '0', '', 'false' to false correctly;
+					// Explicit booleans. REST coerces '0', '', 'false' to false correctly;
 					// PHP's (bool) cast on the string 'false' would coerce it to true.
-					'optIn'     => array(
+					'subscribe'  => array(
+						'type'     => 'boolean',
+						'required' => false,
+						'default'  => false,
+					),
+					'usageOptIn' => array(
 						'type'     => 'boolean',
 						'required' => false,
 						'default'  => false,
@@ -266,23 +269,38 @@ class Onboarding {
 	}
 
 	/**
-	 * Save user info from onboarding and send lead to BSF Metrics Server.
+	 * Save the usage tracking choice, and the user info plus lead only when
+	 * the user subscribed to email updates.
 	 *
 	 * @param \WP_REST_Request $request Request object.
-	 * @return \WP_REST_Response
+	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function save_user_info( $request ) {
+		if ( $request->get_param( 'subscribe' ) && ! is_email( $request->get_param( 'email' ) ) ) {
+			return new \WP_Error(
+				'rest_invalid_param',
+				__( 'A valid email is required to subscribe to email updates.', 'presto-player' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		update_site_option( 'presto-player_usage_optin', $request->get_param( 'usageOptIn' ) ? 'yes' : 'no' );
+
+		$option_key = 'presto_player_onboarding_user_info';
+
+		if ( ! $request->get_param( 'subscribe' ) ) {
+			delete_option( $option_key );
+			return new \WP_REST_Response( array( 'success' => true ), 200 );
+		}
+
 		$first_name = $request->get_param( 'firstName' );
 		$last_name  = $request->get_param( 'lastName' );
 		$email      = $request->get_param( 'email' );
-		$opt_in     = (bool) $request->get_param( 'optIn' );
 
-		$option_key = 'presto_player_onboarding_user_info';
-		$user_info  = array(
+		$user_info = array(
 			'first_name' => $first_name,
 			'last_name'  => $last_name,
 			'email'      => $email,
-			'opt_in'     => $opt_in,
 		);
 
 		// Save locally with autoload=no — this option holds PII (email, name)
@@ -293,12 +311,7 @@ class Onboarding {
 			update_option( $option_key, $user_info );
 		}
 
-		// Set usage tracking opt-in for BSF Analytics and send lead to BSF Metrics Server.
-		// Both depend on the user's opt-in choice — no PII leaves the site otherwise.
-		if ( $opt_in ) {
-			update_option( 'presto-player_usage_optin', 'yes' );
-			$this->generate_lead( $first_name, $last_name, $email );
-		}
+		$this->generate_lead( $first_name, $last_name, $email );
 
 		return new \WP_REST_Response( array( 'success' => true ), 200 );
 	}
@@ -306,8 +319,8 @@ class Onboarding {
 	/**
 	 * Send lead data to BSF Metrics Server.
 	 *
-	 * Follows the BSF ecosystem pattern for lead generation.
-	 * See: Astra Sites class-astra-sites-astra-onboarding.php::generate_lead()
+	 * Uses the shared subscribe route that SureForms, SureDash and Presto
+	 * Capture use; `source` tells the server which product the lead is for.
 	 *
 	 * @param string $first_name First name.
 	 * @param string $last_name  Last name.
@@ -318,17 +331,30 @@ class Onboarding {
 			return;
 		}
 
+		// The server drops leads without a first name, and WordPress leaves
+		// first_name blank by default. Fall back to the display name.
+		if ( '' === (string) $first_name ) {
+			$first_name = wp_get_current_user()->display_name;
+		}
+
 		$metrics_domain = trailingslashit(
 			defined( 'BSF_METRICS_REMOTE_URL' )
 				? BSF_METRICS_REMOTE_URL
 				: apply_filters( 'nps_survey_api_domain', 'https://metrics.brainstormforce.com/' )
 		);
-		$lead_endpoint  = $metrics_domain . 'wp-json/bsf-metrics-server/presto-player/v1/subscribe';
+		$lead_endpoint  = $metrics_domain . 'wp-json/bsf-metrics-server/v1/subscribe';
+
+		$domain = wp_parse_url( home_url(), PHP_URL_HOST );
 
 		$lead_data = array(
 			'email'      => $email,
 			'first_name' => $first_name,
 			'last_name'  => $last_name,
+			'domain'     => is_string( $domain ) ? $domain : '',
+			'source'     => 'presto-player',
+			// Only called after the user subscribes. The server reads this
+			// uppercase key to record the lead in BSF product logs.
+			'OPT_IN'     => true,
 		);
 
 		wp_safe_remote_post(

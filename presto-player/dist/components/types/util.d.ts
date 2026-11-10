@@ -11,6 +11,7 @@ export declare function lightOrDark(color: string): "light" | "dark";
 export declare function timeToSeconds(time: any): number;
 export declare function getMobileOperatingSystem(): "Windows Phone" | "Android" | "iOS" | "unknown";
 export declare function isIOS(): boolean;
+export declare function skipsMutedPreview(): boolean;
 export declare function isMobile(): boolean;
 /**
  * Is iOS Youtube Fullscreen.
