@@ -13,6 +13,24 @@ namespace PrestoPlayer\Services;
 class Compatibility {
 
 	/**
+	 * Hooks on which core runs a 'post'-context kses pass over saved input.
+	 *
+	 * The content-save filters from kses_init_filters(), plus the footnotes
+	 * post-meta sanitizer, which runs wp_filter_post_kses() over
+	 * contributor-writable meta outside those filters. Any other wp_kses() call is
+	 * render-time. This list is defense in depth only; the component's render-sink
+	 * sanitizer is what fully closes the preset XSS.
+	 *
+	 * @var string[]
+	 */
+	const SAVE_INPUT_FILTERS = array(
+		'content_save_pre',
+		'excerpt_save_pre',
+		'content_filtered_save_pre',
+		'sanitize_post_meta_footnotes',
+	);
+
+	/**
 	 * Register hooks.
 	 *
 	 * @return void
@@ -70,34 +88,25 @@ class Compatibility {
 	 * @return array
 	 */
 	public function allowHtml( $tags, $context = '' ) {
-		// Only allow the player tag when kses is sanitizing post content, and only
-		// for users who may already store unfiltered HTML.
+		// Opt our custom player tag back into kses so server-rendered players
+		// survive sanitization. The 'post' context keeps it out of comments etc.,
+		// which is what let unauthenticated users store a payload through comments
+		// (CVE-2026-96682).
 		//
-		// The 'post' context keeps the tag out of comments etc., which is what let
-		// unauthenticated users store a payload through comments (CVE-2026-96682).
-		//
-		// Requiring unfiltered_html stops a low-privileged author from smuggling a
-		// raw <presto-player> tag (with an unsanitized inline preset) into post
-		// content: kses strips it like any unknown element. Legitimate players come
-		// from blocks/shortcodes rendered server-side after kses, so they are
-		// unaffected.
-		//
-		// Design note: we deliberately close the author-injected vector here, at
-		// the kses layer, rather than by sanitizing the preset inside the web
-		// component or by sweeping the_content on output. Stripping the untrusted
-		// tag on save means the component only ever receives trusted data (from the
-		// REST/block path), so it needs no client-side sanitizer and adds no
-		// per-render cost.
+		// The primary fix for the preset-attribute XSS is at the component render
+		// sink (sanitizeOverlayHtml). As defense in depth, we also keep the raw tag
+		// out of untrusted authors' saved input, so an injected <presto-player>
+		// with an inline preset never reaches the database in the first place.
 		if ( 'post' !== $context ) {
 			return $tags;
 		}
 
-		// The capability check applies only while post content is being saved.
-		// Render-time kses (a theme's wp_kses_post() over the_content, cron,
-		// WP-CLI, WordPress.com output filtering) evaluates current_user_can()
-		// against the viewer -- often user 0 -- and must always keep the tag, or
-		// legitimate server-rendered players would vanish for logged-out visitors.
-		if ( $this->isSavingPostContent() && ! current_user_can( 'unfiltered_html' ) ) {
+		// Applied only while kses is sanitizing saved input. Render-time kses
+		// (a theme's wp_kses_post() over the_content, cron, WP-CLI, WordPress.com
+		// output filtering) runs against the viewer -- often user 0 -- and must
+		// keep the tag, or legitimate server-rendered players would vanish for
+		// logged-out visitors.
+		if ( $this->isSanitizingInput() && ! current_user_can( 'unfiltered_html' ) ) {
 			return $tags;
 		}
 		$tags['presto-player'] = array(
@@ -131,17 +140,17 @@ class Compatibility {
 	}
 
 	/**
-	 * Whether kses is currently filtering post content for a save.
-	 *
-	 * These are the hooks core attaches wp_filter_post_kses() to in
-	 * kses_init_filters(); any other wp_kses() call is render-time.
+	 * Whether kses is currently sanitizing saved input (not rendering output).
 	 *
 	 * @return bool
 	 */
-	protected function isSavingPostContent() {
-		return doing_filter( 'content_save_pre' )
-			|| doing_filter( 'excerpt_save_pre' )
-			|| doing_filter( 'content_filtered_save_pre' );
+	protected function isSanitizingInput() {
+		foreach ( self::SAVE_INPUT_FILTERS as $filter ) {
+			if ( doing_filter( $filter ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

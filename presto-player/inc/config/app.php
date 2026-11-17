@@ -61,6 +61,7 @@ return array(
 		\PrestoPlayer\Services\Player::class,
 		\PrestoPlayer\Services\Shortcodes::class,
 		\PrestoPlayer\Services\Menu::class,
+		\PrestoPlayer\Services\Promotion::class,
 		\PrestoPlayer\Services\Scripts::class,
 		\PrestoPlayer\Services\Blocks::class,
 		\PrestoPlayer\Services\Settings::class,

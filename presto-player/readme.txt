@@ -4,7 +4,7 @@ Donate link: https://prestoplayer.com
 Tags: video, audio, video player, youtube, vimeo
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 4.5.5
+Stable tag: 4.5.6
 
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -158,6 +158,10 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 
 
 == Changelog ==
+
+= 4.5.6 =
+* Improvement: Updated in-dashboard notices.
+* Security: Improved the security of the plugin.
 
 = 4.5.5 =
 * New: The dashboard introduces Presto Capture with a notice, a menu link and an update popup.

@@ -348,6 +348,7 @@ class ComposerStaticInitb92e9494a3fd3f06b5b1878cc9b08f00
         'PrestoPlayer\\Services\\PluginInstaller' => __DIR__ . '/../..' . '/inc/Services/PluginInstaller.php',
         'PrestoPlayer\\Services\\PreloadService' => __DIR__ . '/../..' . '/inc/Services/PreloadService.php',
         'PrestoPlayer\\Services\\ProCompatibility' => __DIR__ . '/../..' . '/inc/Services/ProCompatibility.php',
+        'PrestoPlayer\\Services\\Promotion' => __DIR__ . '/../..' . '/inc/Services/Promotion.php',
         'PrestoPlayer\\Services\\ReusableVideos' => __DIR__ . '/../..' . '/inc/Services/ReusableVideos.php',
         'PrestoPlayer\\Services\\RewriteRulesManager' => __DIR__ . '/../..' . '/inc/Services/RewriteRulesManager.php',
         'PrestoPlayer\\Services\\Scripts' => __DIR__ . '/../..' . '/inc/Services/Scripts.php',

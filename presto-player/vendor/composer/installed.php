@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'course/player',
-        'pretty_version' => 'v4.5.5',
-        'version' => '4.5.5.0',
-        'reference' => '5aad6f82e6355a2d0c58405f355614ce90829953',
+        'pretty_version' => 'v4.5.6',
+        'version' => '4.5.6.0',
+        'reference' => '7f26e03f16913ffc3c06600fb9e839ba4f9720e0',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -47,9 +47,9 @@
             'dev_requirement' => false,
         ),
         'course/player' => array(
-            'pretty_version' => 'v4.5.5',
-            'version' => '4.5.5.0',
-            'reference' => '5aad6f82e6355a2d0c58405f355614ce90829953',
+            'pretty_version' => 'v4.5.6',
+            'version' => '4.5.6.0',
+            'reference' => '7f26e03f16913ffc3c06600fb9e839ba4f9720e0',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

@@ -21,3 +21,5 @@ export declare function isWebView(): boolean;
 export declare function isAndroidWebView(): boolean;
 export declare function parseColor(color: any): any[];
 export declare function exitFullScreen(player: any): void;
+export declare function sanitizeOverlayHtml(input: unknown): string;
+export declare function sanitizeOverlayUrl(url: unknown): string;

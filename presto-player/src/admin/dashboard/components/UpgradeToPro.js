@@ -1,9 +1,54 @@
 import { __ } from '@wordpress/i18n';
 import { Button, Container, Text, Title } from '@bsf/force-ui';
-import { Rocket } from 'lucide-react';
+import { Rocket, Sparkles } from 'lucide-react';
 import { CHART_COLOR } from './charts';
 import useUpgradeCTA from '../hooks/useUpgradeCTA';
+import usePromotion, { formatTimeLeft } from '../hooks/usePromotion';
 import { useHistory } from '../router/router';
+
+/**
+ * Promotion price box shown inside the card while a campaign is live
+ * (see inc/Services/Promotion.php).
+ *
+ * @param {Object} props       Component props.
+ * @param {Object} props.offer `upgrade_card` promotion slot.
+ * @return {JSX.Element} The price box.
+ */
+const OfferPrice = ( { offer } ) => (
+	<div className="box-border w-full flex flex-col gap-1 rounded-lg border border-solid border-border-subtle bg-background-secondary p-3">
+		<div className="flex items-center justify-between gap-2">
+			<span className="flex items-baseline gap-2">
+				<span className="text-2xl font-bold text-text-primary">
+					{ offer.price }
+				</span>
+				{ offer.regular_price && (
+					<del className="text-sm text-text-tertiary">
+						{ offer.regular_price }
+					</del>
+				) }
+				{ offer.price_note && (
+					<span className="text-sm text-text-secondary">
+						{ offer.price_note }
+					</span>
+				) }
+			</span>
+			{ offer.savings && (
+				<span className="shrink-0 rounded-full bg-promo-mint px-2 py-0.5 text-xs font-bold text-promo-mint-ink">
+					{ offer.savings }
+				</span>
+			) }
+		</div>
+		{ ( offer.plan || offer.plan_details ) && (
+			<div className="text-xs text-text-secondary leading-relaxed">
+				{ offer.plan && (
+					<span className="font-bold text-text-primary">{ offer.plan }</span>
+				) }
+				{ offer.plan && offer.plan_details && ' · ' }
+				{ offer.plan_details }
+			</div>
+		) }
+	</div>
+);
 
 const CheckIcon = () => (
 	<svg
@@ -46,6 +91,7 @@ const UpgradeToPro = ( { layout = 'vertical' } ) => {
 
 	const history = useHistory();
 	const { label, onClick, isPremium } = useUpgradeCTA( history );
+	const { content: offer, endsAt, now } = usePromotion( 'upgrade_card' );
 
 	if ( isPremium ) {
 		return null;
@@ -54,15 +100,32 @@ const UpgradeToPro = ( { layout = 'vertical' } ) => {
 	const isHorizontal = layout === 'horizontal';
 
 	const illustration = (
-		<img
-			src={ window.prestoPlayer?.upgrade_image }
-			alt={ __( 'Upgrade to Pro', 'presto-player' ) }
-			className={
-				isHorizontal
-					? 'w-full h-full max-h-[180px] object-contain'
-					: 'w-full h-[180px] object-contain'
-			}
-		/>
+		<div
+			className={ `relative ${
+				offer ? 'rounded-lg bg-brand-background-50 p-2' : ''
+			}` }
+		>
+			<img
+				src={ window.prestoPlayer?.upgrade_image }
+				alt={ __( 'Upgrade to Pro', 'presto-player' ) }
+				className={
+					isHorizontal
+						? 'w-full h-full max-h-[180px] object-contain'
+						: 'w-full h-[180px] object-contain'
+				}
+			/>
+			{ offer?.ribbon && (
+				<span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-promo-navy px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
+					<Sparkles className="size-3 text-promo-gold" aria-hidden="true" />
+					{ offer.ribbon }
+				</span>
+			) }
+			{ offer?.discount_badge && (
+				<span className="absolute right-3 top-3 flex size-16 rotate-12 items-center justify-center rounded-full bg-promo-green text-center text-sm font-extrabold leading-tight text-promo-ink">
+					{ offer.discount_badge }
+				</span>
+			) }
+		</div>
 	);
 
 	const content = (
@@ -86,15 +149,18 @@ const UpgradeToPro = ( { layout = 'vertical' } ) => {
 						size="sm"
 						className="text-text-primary font-semibold text-lg leading-7"
 					/>
-					<Text
-						size="sm"
-						className="text-text-secondary text-sm font-normal leading-5"
-					>
-						{ __(
-							'Engage viewers, grow your audience, and convert with powerful video tools — all in one place.',
-							'presto-player'
-						) }
-					</Text>
+					{ /* Dropped during a promotion to make room for the offer. */ }
+					{ ! offer && (
+						<Text
+							size="sm"
+							className="text-text-secondary text-sm font-normal leading-5"
+						>
+							{ __(
+								'Engage viewers, grow your audience, and convert with powerful video tools — all in one place.',
+								'presto-player'
+							) }
+						</Text>
+					) }
 				</Container>
 			</Container>
 
@@ -123,14 +189,34 @@ const UpgradeToPro = ( { layout = 'vertical' } ) => {
 				) ) }
 			</Container>
 
+			{ offer && <OfferPrice offer={ offer } /> }
+
 			<Button
 				className="w-full shadow-lg"
 				size="md"
 				variant="primary"
-				onClick={ onClick }
+				onClick={
+					offer
+						? () =>
+								window.open( offer.cta.url, '_blank', 'noopener,noreferrer' )
+						: onClick
+				}
 			>
-				{ label }
+				{ offer ? offer.cta.label : label }
 			</Button>
+
+			{ offer?.countdown && (
+				<div className="flex items-center justify-center gap-1.5 text-xs text-text-secondary">
+					<span
+						className="size-1.5 rounded-full bg-promo-green-dark"
+						aria-hidden="true"
+					/>
+					{ offer.countdown }
+					<span className="font-bold text-text-primary">
+						{ formatTimeLeft( endsAt - now ) }
+					</span>
+				</div>
+			) }
 		</Container>
 	);
 

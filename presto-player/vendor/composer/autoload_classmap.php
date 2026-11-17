@@ -300,6 +300,7 @@ return array(
     'PrestoPlayer\\Services\\PluginInstaller' => $baseDir . '/inc/Services/PluginInstaller.php',
     'PrestoPlayer\\Services\\PreloadService' => $baseDir . '/inc/Services/PreloadService.php',
     'PrestoPlayer\\Services\\ProCompatibility' => $baseDir . '/inc/Services/ProCompatibility.php',
+    'PrestoPlayer\\Services\\Promotion' => $baseDir . '/inc/Services/Promotion.php',
     'PrestoPlayer\\Services\\ReusableVideos' => $baseDir . '/inc/Services/ReusableVideos.php',
     'PrestoPlayer\\Services\\RewriteRulesManager' => $baseDir . '/inc/Services/RewriteRulesManager.php',
     'PrestoPlayer\\Services\\Scripts' => $baseDir . '/inc/Services/Scripts.php',

@@ -265,7 +265,7 @@ export declare class PrestoPlayer {
     getPlayerData(): {
         selector: HTMLElement | HTMLVideoElement;
         src: string;
-        preload: "none" | "metadata" | "auto";
+        preload: "metadata" | "none" | "auto";
         provider: string;
         config: {
             iconUrl?: string;

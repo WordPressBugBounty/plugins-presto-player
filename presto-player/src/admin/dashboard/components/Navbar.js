@@ -13,6 +13,8 @@ import Link from './Link';
 import PrestoPlayerIcon from './PrestoPlayerIcon';
 import WhatsNewRSS from './WhatsNew';
 import UpgradeNotice from './UpgradeNotice';
+import PromoBar from './PromoBar';
+import usePromotion from '../hooks/usePromotion';
 
 const NAV_ITEMS_ALL = [
 	{ slug: 'Dashboard', text: __( 'Dashboard', 'presto-player' ) },
@@ -59,6 +61,7 @@ const HeaderItem = ( { icon: Icon, onClick, markup, isActive = false } ) => {
 };
 
 const Navbar = () => {
+	const hasPromoBar = !! usePromotion( 'top_bar' ).content;
 	const location = useLocation();
 	const currentTab = location.params?.tab || 'Dashboard';
 
@@ -135,7 +138,8 @@ const Navbar = () => {
 
 	return (
 		<>
-			<UpgradeNotice />
+			{ /* A live promotion bar replaces the generic upgrade notice. */ }
+			{ hasPromoBar ? <PromoBar /> : <UpgradeNotice /> }
 			<Topbar
 				className={ `py-0 min-h-fit max-h-14 z-10 shadow-sm sticky top-[var(--presto-admin-bar-h)] bg-background-primary` }
 			>

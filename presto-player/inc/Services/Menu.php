@@ -335,6 +335,7 @@ class Menu {
 				'upgrade_link'              => 'https://prestoplayer.com/pricing/',
 				'onboarding_image'          => $onboarding_image,
 				'upgrade_image'             => trailingslashit( PRESTO_PLAYER_PLUGIN_URL ) . 'img/upgrade-illustration.png',
+				'promotion'                 => Promotion::getForDashboard(),
 				'createMediaUrl'            => admin_url( 'post-new.php?post_type=pp_video_block' ),
 				'mediaHubUrl'               => admin_url( 'admin.php?page=presto-dashboard&tab=MediaHub' ),
 				'onboardingUrl'             => admin_url( 'admin.php?page=presto-dashboard&post_type=pp_video_block&tab=Onboarding' ),
