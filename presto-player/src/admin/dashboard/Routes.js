@@ -15,7 +15,8 @@ const Routes = () => {
 	const location = useLocation();
 	const currentTab = location.params?.tab || 'dashboard';
 	const detail = location.params?.detail;
-	const id = location.params?.id;
+	const rawId = location.params?.id;
+	const id = /^[1-9]\d*$/.test( rawId ?? '' ) ? rawId : null;
 
 	const render = () => {
 		switch ( currentTab ) {
