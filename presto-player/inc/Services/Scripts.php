@@ -425,18 +425,8 @@ class Scripts {
 			return true;
 		}
 
-		// Read-only request-context detection for page builders; no state change, so nonce verification does not apply.
-		// phpcs:disable WordPress.Security.NonceVerification.Recommended
-		// enable on Elementor.
-		if ( ! empty( $_GET['action'] ) && 'elementor' === $_GET['action'] ) {
-			return true;
-		}
-		if ( isset( $_GET['elementor-preview'] ) ) {
-			return true;
-		}
-
-		// load for beaver builder.
-		if ( isset( $_GET['fl_builder'] ) ) {
+		// enable on an active page builder preview the viewer can edit.
+		if ( $this->isEditableBuilderPreview( $id ) ) {
 			return true;
 		}
 
@@ -448,14 +438,32 @@ class Scripts {
 			}
 		}
 
-		// load for Divi builder.
-		if ( isset( $_GET['et_fb'] ) ) {
-			return true;
-		}
-		// phpcs:enable WordPress.Security.NonceVerification.Recommended
-
 		// do we have the player.
 		return $has_player;
+	}
+
+	/**
+	 * Whether the request is an active page-builder preview the current user may edit.
+	 *
+	 * Builder preview flags are honoured only when that builder is active and the
+	 * viewer can edit the post, so an unauthenticated visitor cannot force the
+	 * player onto any singular page by appending the flag.
+	 *
+	 * @param int|false $id Post ID, or false when no post is queried.
+	 * @return bool
+	 */
+	protected function isEditableBuilderPreview( $id ) {
+		// Read-only request-context detection; no state change, so nonce verification does not apply.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended
+		$is_builder_preview = ( defined( 'ELEMENTOR_VERSION' ) && ( ( ! empty( $_GET['action'] ) && 'elementor' === $_GET['action'] ) || isset( $_GET['elementor-preview'] ) ) )
+			|| ( class_exists( 'FLBuilder' ) && isset( $_GET['fl_builder'] ) )
+			|| ( defined( 'ET_BUILDER_VERSION' ) && isset( $_GET['et_fb'] ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		// Check the capability last: it is the expensive part and only matters once
+		// a builder preview flag is actually present. Guard $id because get_the_ID()
+		// can return false, and current_user_can( 'edit_post', false ) is unreliable.
+		return $is_builder_preview && $id && current_user_can( 'edit_post', $id );
 	}
 
 	/**
