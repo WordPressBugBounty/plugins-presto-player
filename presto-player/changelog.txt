@@ -1,4 +1,7 @@
 *** Presto Player Changelog ***
+= 4.5.10 =
+* Improvement: Tested and verified compatibility with WordPress 7.2.
+
 = 4.5.9 =
 * Security: Improved the security of the plugin.
 
