@@ -19,6 +19,12 @@ const { MediaUpload, MediaUploadCheck } = wp.blockEditor;
 const { useSelect } = wp.data;
 const { useState, useRef } = wp.element;
 import { TranscriptionLanguageTokenField } from '../components/TranscriptionLanguageSelect';
+import {
+	getBunnyNetCaption,
+	isBunnyNetCaption,
+	isFromAnotherVideo,
+	isSameLanguage,
+} from './bunnyCaptions';
 
 const ALLOWED_TYPES = [ 'text/vtt' ];
 
@@ -89,12 +95,24 @@ function TrackList( { tracks, onEditPress } ) {
 	);
 }
 
+/**
+ * The server's own message when it refused for lack of permission
+ *
+ * Other errors can carry a raw Bunny.net URL, so those keep our generic text.
+ *
+ * @param {Object} error The apiFetch error.
+ * @return {string} The message, or an empty string for any other error.
+ */
+const getPermissionMessage = ( error ) =>
+	error?.code === 'rest_forbidden' ? error.message : '';
+
 function SingleTrackEditor( {
 	track,
 	onChange,
 	onClose,
 	onRemove,
 	isBunnyNet = false,
+	canRemove = true,
 } ) {
 	const { src = '', label = '', srcLang = '' } = track;
 	const fileName = src.startsWith( 'blob:' )
@@ -178,9 +196,11 @@ function SingleTrackEditor( {
 					>
 						{ __( 'Close', 'presto-player' ) }
 					</Button>
-					<Button isDestructive isLink onClick={ onRemove }>
-						{ __( 'Remove track', 'presto-player' ) }
-					</Button>
+					{ canRemove && (
+						<Button isDestructive isLink onClick={ onRemove }>
+							{ __( 'Remove track', 'presto-player' ) }
+						</Button>
+					) }
 				</div>
 			</div>
 		</NavigableMenu>
@@ -193,6 +213,7 @@ export default function TracksEditor( {
 	transcribeLanguages = [],
 	onTranscribeLanguagesChange,
 	videoId,
+	videoSrc,
 	videoType = 'public',
 } ) {
 	const mediaUpload = useSelect( ( select ) => {
@@ -202,89 +223,142 @@ export default function TracksEditor( {
 	const [ isTranscribing, setIsTranscribing ] = useState( false );
 	const [ trackToRemove, setTrackToRemove ] = useState( null );
 	const [ isDeletingTrack, setIsDeletingTrack ] = useState( false );
+	const [ deleteError, setDeleteError ] = useState( '' );
 	const [ showTranscribeConfirm, setShowTranscribeConfirm ] = useState( false );
 	const [ transcribeSuccess, setTranscribeSuccess ] = useState( false );
 	const [ transcribeError, setTranscribeError ] = useState( false );
 	const dropdownOnCloseRef = useRef( null );
+	// A delete takes a while, and the tracks can change before it is done.
+	const tracksRef = useRef( tracks );
+	tracksRef.current = tracks;
+
+	// Pro runs the real permission checks and sends the result. Older Pro versions
+	// don't send it, so only an explicit false hides a button.
+	const canTranscribe =
+		window.prestoPlayerAdmin?.bunny?.can_transcribe !== false;
+	const canDeleteCaptions =
+		window.prestoPlayerAdmin?.bunny?.can_delete_captions !== false;
 
 	/**
-	 * Check if a track is from Bunny.net stream library
-	 * Uses explicit source flag set by server-side code for robust detection
+	 * Check if removing a track also has to delete the caption on Bunny.net
 	 *
 	 * @param {Object} track The caption track object.
-	 * @return {boolean} True when the track comes from Bunny.net.
+	 * @return {boolean} False for own files and for captions of another video.
 	 */
-	const isBunnyNetCaption = ( track ) => {
-		if ( ! track || ! track.source ) {
-			return false;
+	const needsBunnyNetDelete = ( track ) =>
+		isBunnyNetCaption( track ) && ! isFromAnotherVideo( track, videoSrc );
+
+	/**
+	 * Show a snackbar notice
+	 *
+	 * @param {string} status  The notice status.
+	 * @param {string} message The notice text.
+	 */
+	const showNotice = ( status, message ) =>
+		wp.data.dispatch( 'core/notices' ).createNotice( status, message, {
+			type: 'snackbar',
+			isDismissible: true,
+		} );
+
+	/**
+	 * Check if a caption is still on Bunny.net
+	 *
+	 * @param {string} guid     The Bunny.net video GUID.
+	 * @param {string} language The caption language code.
+	 * @return {Promise<boolean|null>} Null when we could not find out.
+	 */
+	const isCaptionOnBunnyNet = async ( guid, language ) => {
+		try {
+			const video = await wp.apiFetch( {
+				path: wp.url.addQueryArgs(
+					`presto-player/v1/bunny/stream/videos/${ guid }`,
+					{ type: videoType }
+				),
+			} );
+			return !! video?.captions?.some( ( { srclang } ) =>
+				isSameLanguage( srclang, language )
+			);
+		} catch ( error ) {
+			// The whole video is gone, and its captions with it. A missing route is
+			// also a 404, but it says nothing about the video.
+			return error?.data?.status === 404 && error?.code !== 'rest_no_route'
+				? false
+				: null;
 		}
-		return track.source === 'bunny';
 	};
 
 	/**
 	 * Delete a caption from Bunny.net stream library
 	 *
 	 * @param {Object} track The caption track to delete.
+	 * @return {Promise<{status: string, error: (Object|undefined)}>} The status is
+	 * `deleted`, `not_found` (nothing to delete), `failed` (the caption is still
+	 * there) or `unknown` (we could not find out).
 	 */
 	const deleteBunnyNetCaption = async ( track ) => {
-		if ( ! videoId || ! track ) {
-			return;
-		}
+		const caption = getBunnyNetCaption( track );
+		const { language } = caption;
+		let { guid } = caption;
 
 		try {
-			// First, fetch the video data to get the Bunny.net GUID
-			const videoData = await wp.apiFetch( {
-				path: `presto-player/v1/videos/${ videoId }`,
-			} );
-
-			const bunnyGuid = videoData?.external_id;
-			if ( ! bunnyGuid ) {
-				// eslint-disable-next-line no-console -- deliberate diagnostic for an unexpected missing Bunny.net GUID.
-				console.warn(
-					'Could not find Bunny.net video GUID for caption deletion'
-				);
-				return;
+			// A caption url without a GUID: use this site's own record of the video.
+			if ( ! guid && videoId ) {
+				const videoData = await wp.apiFetch( {
+					path: `presto-player/v1/videos/${ videoId }`,
+				} );
+				guid = videoData?.external_id;
+			}
+			if ( ! guid || ! language ) {
+				return { status: 'not_found' };
 			}
 
-			// Get the language code from the track
-			const language =
-				track.srcLang || track.src?.match( /\/captions\/([^/]+)\.vtt/ )?.[ 1 ];
-			if ( ! language ) {
-				// eslint-disable-next-line no-console -- deliberate diagnostic for an undeterminable caption language.
-				console.warn(
-					'Could not determine language code for caption deletion'
-				);
-				return;
-			}
-
-			// Delete the caption from Bunny.net
 			const deleteCaptionBase =
-				prestoPlayerAdmin?.transcriptionEndpoints?.deleteCaption;
-			const deletePath = `${ deleteCaptionBase }/${ bunnyGuid }/${ language }`;
+				window.prestoPlayerAdmin?.transcriptionEndpoints?.deleteCaption;
 			await wp.apiFetch( {
-				path: wp.url.addQueryArgs( deletePath, {
-					type: videoType,
-				} ),
+				path: wp.url.addQueryArgs(
+					`${ deleteCaptionBase }/${ guid }/${ language }`,
+					{ type: videoType }
+				),
 				method: 'DELETE',
 			} );
+			return { status: 'deleted' };
 		} catch ( error ) {
-			// eslint-disable-next-line no-console -- deliberate error reporting for a failed API request.
-			console.error( 'Error deleting caption from Bunny.net:', error );
-			// Show error notice
-			wp.data
-				.dispatch( 'core/notices' )
-				.createNotice(
-					'error',
-					__(
-						'Failed to delete caption from Bunny.net. Please try again.',
-						'presto-player'
-					),
-					{
-						type: 'snackbar',
-						isDismissible: true,
-					}
-				);
+			if ( ! guid ) {
+				return {
+					status: error?.code === 'not_found' ? 'not_found' : 'unknown',
+					error,
+				};
+			}
+			const isStillThere = await isCaptionOnBunnyNet( guid, language );
+			if ( isStillThere === null ) {
+				return { status: 'unknown', error };
+			}
+			return { status: isStillThere ? 'failed' : 'not_found', error };
 		}
+	};
+
+	const closeRemoveDialog = () => {
+		setTrackToRemove( null );
+		setDeleteError( '' );
+	};
+
+	/**
+	 * Remove a Bunny.net track from the block, and close the dialog
+	 *
+	 * @param {Object} track The caption track to remove.
+	 */
+	const dropBunnyNetTrack = ( track ) => {
+		onChange(
+			tracksRef.current.filter(
+				( item ) =>
+					! (
+						isBunnyNetCaption( item ) &&
+						item.src === track.src &&
+						item.srcLang === track.srcLang
+					)
+			)
+		);
+		closeRemoveDialog();
 	};
 
 	/**
@@ -298,40 +372,71 @@ export default function TracksEditor( {
 		// Close the editor first to prevent accessing undefined track
 		setTrackBeingEdited( null );
 
-		// If it's a Bunny.net caption, show confirmation dialog
-		if ( isBunnyNetCaption( track ) ) {
-			setTrackToRemove( { track, index: trackIndex } );
+		// If it's a caption of this Bunny.net video, show confirmation dialog
+		if ( needsBunnyNetDelete( track ) ) {
+			setTrackToRemove( track );
 		} else {
-			// For non-Bunny.net tracks, remove directly
+			// Nothing to delete on Bunny.net, remove directly
 			onChange( tracks.filter( ( _track, index ) => index !== trackIndex ) );
 		}
 	};
 
 	/**
-	 * Confirm track removal - delete from Bunny.net if applicable
+	 * Confirm track removal - delete from Bunny.net, then drop the track
 	 */
 	const confirmTrackRemove = async () => {
 		if ( ! trackToRemove || isDeletingTrack ) {
 			return;
 		}
 
-		const { track, index } = trackToRemove;
-
 		setIsDeletingTrack( true );
-		try {
-			// If it's a Bunny.net caption, delete it first
-			if ( isBunnyNetCaption( track ) ) {
-				await deleteBunnyNetCaption( track );
-			}
+		setDeleteError( '' );
+		const { status, error } = await deleteBunnyNetCaption( trackToRemove );
+		setIsDeletingTrack( false );
 
-			// Remove from tracks array
-			onChange( tracks.filter( ( _track, i ) => i !== index ) );
-
-			// Close the dialog
-			setTrackToRemove( null );
-		} finally {
-			setIsDeletingTrack( false );
+		if ( status === 'deleted' ) {
+			dropBunnyNetTrack( trackToRemove );
+			return;
 		}
+
+		if ( status === 'not_found' ) {
+			dropBunnyNetTrack( trackToRemove );
+			showNotice(
+				'info',
+				__(
+					'We could not find this caption on Bunny.net, so it was only removed from this block.',
+					'presto-player'
+				)
+			);
+			return;
+		}
+
+		// eslint-disable-next-line no-console -- deliberate error reporting for a failed API request.
+		console.error( 'Error deleting caption from Bunny.net:', error );
+
+		// Keep the track. Pro adds every caption that is still on Bunny.net back to the
+		// video, so removing it from the block only would not last.
+		if ( status === 'failed' ) {
+			closeRemoveDialog();
+			showNotice(
+				'error',
+				getPermissionMessage( error ) ||
+					__(
+						'Failed to delete caption from Bunny.net. Please try again, or delete it in your Bunny.net dashboard.',
+						'presto-player'
+					)
+			);
+			return;
+		}
+
+		// Bunny.net may never answer, for example with a revoked key. Let the user decide.
+		setDeleteError(
+			getPermissionMessage( error ) ||
+				__(
+					'We could not delete this caption from Bunny.net.',
+					'presto-player'
+				)
+		);
 	};
 
 	/**
@@ -372,7 +477,7 @@ export default function TracksEditor( {
 				message: rawErrorMessage,
 				error,
 			} );
-			setTranscribeError( true );
+			setTranscribeError( error );
 		} finally {
 			setIsTranscribing( false );
 		}
@@ -422,13 +527,15 @@ export default function TracksEditor( {
 			);
 		}
 		if ( transcribeError ) {
+			const permissionMessage = getPermissionMessage( transcribeError );
 			return (
 				<>
 					<p>
-						{ __(
-							"We couldn't process your caption generation request. Please try again. If the issue persists, please re-upload the video to Bunny.net Stream Library or contact support@prestomade.com.",
-							'presto-player'
-						) }
+						{ permissionMessage ||
+							__(
+								"We couldn't process your caption generation request. Please try again. If the issue persists, please re-upload the video to Bunny.net Stream Library or contact support@prestomade.com.",
+								'presto-player'
+							) }
 					</p>
 					<div className="presto-player__modal-actions">
 						<Button
@@ -438,17 +545,21 @@ export default function TracksEditor( {
 								dropdownOnCloseRef.current?.();
 							} }
 						>
-							{ __( 'Cancel', 'presto-player' ) }
+							{ permissionMessage
+								? __( 'Close', 'presto-player' )
+								: __( 'Cancel', 'presto-player' ) }
 						</Button>
-						<Button
-							isPrimary
-							onClick={ () => {
-								setTranscribeError( false );
-								handleTranscribe();
-							} }
-						>
-							{ __( 'Try Again', 'presto-player' ) }
-						</Button>
+						{ ! permissionMessage && (
+							<Button
+								isPrimary
+								onClick={ () => {
+									setTranscribeError( false );
+									handleTranscribe();
+								} }
+							>
+								{ __( 'Try Again', 'presto-player' ) }
+							</Button>
+						) }
 					</div>
 				</>
 			);
@@ -507,29 +618,45 @@ export default function TracksEditor( {
 						className="presto-player__modal-confirm"
 						overlayClassName="presto-player__modal-confirm-overlay"
 						title={ __( 'Remove Caption Track', 'presto-player' ) }
-						onRequestClose={ () => setTrackToRemove( null ) }
+						onRequestClose={ () => ! isDeletingTrack && closeRemoveDialog() }
 					>
 						<p>
-							{ __(
-								'Removing this caption track will also delete it from the Bunny.net Stream Library. This action cannot be undone.',
-								'presto-player'
-							) }
+							{ deleteError
+								? deleteError +
+								  ' ' +
+								  __(
+										'You can still remove it from this block. If the caption is on Bunny.net, it will stay there and may show on the video again.',
+										'presto-player'
+								  )
+								: __(
+										'Removing this caption track will also delete it from the Bunny.net Stream Library. This action cannot be undone.',
+										'presto-player'
+								  ) }
 						</p>
 						<div className="presto-player__modal-actions">
 							<Button
-								onClick={ () => setTrackToRemove( null ) }
+								onClick={ closeRemoveDialog }
 								disabled={ isDeletingTrack }
 							>
 								{ __( 'Cancel', 'presto-player' ) }
 							</Button>
-							<Button
-								isDestructive
-								onClick={ confirmTrackRemove }
-								isBusy={ isDeletingTrack }
-								disabled={ isDeletingTrack }
-							>
-								{ __( 'Remove Track', 'presto-player' ) }
-							</Button>
+							{ deleteError ? (
+								<Button
+									isDestructive
+									onClick={ () => dropBunnyNetTrack( trackToRemove ) }
+								>
+									{ __( 'Remove from this block only', 'presto-player' ) }
+								</Button>
+							) : (
+								<Button
+									isDestructive
+									onClick={ confirmTrackRemove }
+									isBusy={ isDeletingTrack }
+									disabled={ isDeletingTrack }
+								>
+									{ __( 'Remove Track', 'presto-player' ) }
+								</Button>
+							) }
 						</div>
 					</Modal>
 				</>
@@ -582,6 +709,9 @@ export default function TracksEditor( {
 									handleTrackRemove( trackBeingEdited );
 								} }
 								isBunnyNet={ isBunnyNetCaption( currentTrack ) }
+								canRemove={
+									canDeleteCaptions || ! needsBunnyNetDelete( currentTrack )
+								}
 							/>
 						);
 					}
@@ -649,7 +779,7 @@ export default function TracksEditor( {
 								</MenuGroup>
 
 								{ /* Automatic Caption Settings - Only show for Bunny.net videos */ }
-								{ onTranscribeLanguagesChange && (
+								{ onTranscribeLanguagesChange && canTranscribe && (
 									<MenuGroup
 										className="block-library-video-tracks-editor__transcription-container"
 										label={ __( 'Automatic Captions', 'presto-player' ) }

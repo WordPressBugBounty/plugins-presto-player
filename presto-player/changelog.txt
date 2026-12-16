@@ -1,4 +1,8 @@
 *** Presto Player Changelog ***
+= 4.5.11 =
+* Fixed: A Bunny.net caption no longer disappears from the block when deleting it fails.
+* Fixed: Replacing a Bunny.net video no longer keeps the previous video's Bunny.net captions.
+
 = 4.5.10 =
 * Improvement: Tested and verified compatibility with WordPress 7.2.
 

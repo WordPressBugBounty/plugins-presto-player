@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Presto Player 4.5.10\n"
+"Project-Id-Version: Presto Player 4.5.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/presto-player\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T11:29:26+00:00\n"
+"POT-Creation-Date: 2026-12-15T16:49:47+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -3652,11 +3652,27 @@ msgid "Remove Caption Track"
 msgstr ""
 
 #: dist/blocks.js:2
+msgid "You can still remove it from this block. If the caption is on Bunny.net, it will stay there and may show on the video again."
+msgstr ""
+
+#: dist/blocks.js:2
 msgid "Removing this caption track will also delete it from the Bunny.net Stream Library. This action cannot be undone."
 msgstr ""
 
 #: dist/blocks.js:2
-msgid "Failed to delete caption from Bunny.net. Please try again."
+msgid "Remove from this block only"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "We could not find this caption on Bunny.net, so it was only removed from this block."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Failed to delete caption from Bunny.net. Please try again, or delete it in your Bunny.net dashboard."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "We could not delete this caption from Bunny.net."
 msgstr ""
 
 #: dist/blocks.js:2
