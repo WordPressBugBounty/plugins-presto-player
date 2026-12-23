@@ -16,6 +16,7 @@ use PrestoPlayer\Database\Webhooks;
 use PrestoPlayer\Models\ReusableVideo;
 use PrestoPlayer\Services\OAuth\Storage\Schema;
 use PrestoPlayer\Services\Usage;
+use PrestoPlayer\Services\Onboarding;
 
 /**
  * Class Deactivator
@@ -30,6 +31,10 @@ class Deactivator {
 	 * @return void
 	 */
 	public static function uninstall() {
+		// The onboarding lead (name, email) is PII: always remove it, even when
+		// the rest of the plugin data is kept.
+		delete_option( Onboarding::USER_INFO_OPTION );
+
 		// Get plugin settings.
 		$uninstall_settings = get_option( 'presto_player_uninstall' );
 
@@ -67,6 +72,13 @@ class Deactivator {
 
 		// Uninstall option.
 		delete_option( 'presto_player_uninstall' );
+
+		// Onboarding.
+		delete_option( 'presto_player_onboarding_completed' );
+		delete_option( 'presto_player_onboarding_result' );
+		delete_option( 'presto_player_onboarding_skipped_step' );
+		delete_option( 'presto_player_onboarding_backfill_v1_done' );
+		delete_option( 'presto_player_onboarding_lead_backfill_done' );
 
 		// Tables.
 		delete_option( 'presto_preset_seed_version' );

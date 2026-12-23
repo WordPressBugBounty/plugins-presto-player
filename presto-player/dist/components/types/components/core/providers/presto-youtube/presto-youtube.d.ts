@@ -20,7 +20,7 @@ export declare class PrestoYoutube {
      */
     handlePlayerChange(): void;
     fixes(): void;
-    getId(url: any): any;
+    getId(url: any): string;
     loadPlayer(): void;
     componentDidRender(): void;
     /**

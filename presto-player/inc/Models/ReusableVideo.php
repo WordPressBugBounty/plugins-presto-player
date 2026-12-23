@@ -12,6 +12,7 @@ use PrestoPlayer\Blocks\VimeoBlock;
 use PrestoPlayer\Blocks\YouTubeBlock;
 use PrestoPlayer\Blocks\SelfHostedBlock;
 use PrestoPlayer\Pro\Blocks\BunnyCDNBlock;
+use PrestoPlayer\Support\ProState;
 use WP_Query;
 
 /**
@@ -203,9 +204,9 @@ class ReusableVideo {
 				return ( new AudioBlock() )->getAttributes( $block['attrs'] );
 
 			case 'presto-player/bunny':
-				return class_exists( BunnyCDNBlock::class ) ?
+				return ProState::hasBlock( BunnyCDNBlock::class ) ?
 					( new BunnyCDNBlock() )->getAttributes( $block['attrs'] ) :
-					( new SelfHostedBlock() )->getAttributes( $block['attrs'] ); // in case BunnyCDN is not installed.
+					( new SelfHostedBlock() )->getAttributes( $block['attrs'] ); // In case Pro isn't loaded.
 		}
 	}
 
@@ -245,7 +246,7 @@ class ReusableVideo {
 				return ( new VimeoBlock( true, '1' ) )->html( $block['attrs'], '' );
 
 			case 'presto-player/bunny':
-				return class_exists( BunnyCDNBlock::class ) ? ( new BunnyCDNBlock( true, '1' ) )->html( $block['attrs'], '' ) : '';
+				return ProState::hasBlock( BunnyCDNBlock::class ) ? ( new BunnyCDNBlock( true, '1' ) )->html( $block['attrs'], '' ) : '';
 
 			case 'presto-player/audio':
 				return ( new AudioBlock( true, '1' ) )->html( $block['attrs'], '' );
@@ -523,7 +524,7 @@ class ReusableVideo {
 				'title'        => html_entity_decode( get_the_title( $new_post_id ) ),
 				'post_date'    => $new_post->post_date,
 				'status'       => $new_post->post_status,
-				'shortcode'    => '[presto_player id=' . $new_post_id . ']',
+				'shortcode'    => '[presto_player id="' . $new_post_id . '" /]',
 				'poster_image' => $poster_image,
 				'tags'         => ! empty( $tags ) ? $tags : null,
 				'author'       => array(

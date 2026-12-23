@@ -1,73 +1,84 @@
 import { __ } from '@wordpress/i18n';
+import { PRO_STATES, getProCTA, getProLinks } from './proState';
 
 /**
- * Returns the CTA copy + click handler for the in-app pro-gate surfaces:
+ * Returns the CTA copy + click handler for the in-app pro-gate surfaces,
+ * one per Pro state (see `getProCTA`):
  *
- *   1. No Pro plugin                          → "Upgrade Now"      → external pricing
- *   2. Pro plugin active, no license OR key   → "Activate License" → in-app license tab
- *   3. Pro plugin active + licensed           → caller should hide the CTA
- *
- * State flags (`isLicenseInvalid`, `hasLicenseKey`, `renewLink`) are also
- * returned so callers that want to *differentiate* the invalid-key state
- * (e.g. top-of-dashboard banner, WP admin notice) can override the defaults.
+ *   not installed → "Upgrade Now"      → external pricing
+ *   inactive      → "Activate Pro"     → WordPress activation link (no button without the capability)
+ *   no key        → "Activate License" → in-app license tab
+ *   expired       → "Renew Now"        → external renewal page
+ *   incompatible  → "Go to Plugins"    → Plugins screen
+ *   licensed      → caller should hide the CTA
  *
  * Pass the dashboard's `history` so SPA callers soft-navigate; non-SPA callers
  * (e.g. the block-editor modal) omit it and get a hard navigation to the same URL.
+ *
+ * @param {Object} [history] Dashboard router history.
+ * @return {Object} CTA copy, link, flags and click handler.
  */
 const useUpgradeCTA = ( history ) => {
 	const data = window?.prestoPlayer || {};
-	const isProPluginActive = !! data.isProPluginActive;
-	const isPremium = !! data.isPremium;
-	const hasLicenseKey = !! data.hasLicenseKey;
-	const isProUnlicensed = isProPluginActive && ! isPremium;
-	const isLicenseInvalid = isProUnlicensed && hasLicenseKey;
+	const { state, message, label, href, external } = getProCTA( data );
+	const links = getProLinks( data );
 
-	const externalUpgradeLink =
-		data.upgradeLink ||
-		data.upgrade_link ||
-		'https://prestoplayer.com/pricing/';
+	const isPremium = state === PRO_STATES.ACTIVE;
+	// The Pro plugin runs but isn't licensed.
+	const isProUnlicensed = [
+		PRO_STATES.NO_KEY,
+		PRO_STATES.EXPIRED,
+		PRO_STATES.INCOMPATIBLE,
+	].includes( state );
 
-	const renewLink =
-		data.renewLink || 'https://my.prestomade.com/my-account/';
-
-	const dashboardUrl = data.dashboardUrl || 'admin.php?page=presto-dashboard';
-	const licenseSettingsHref = `${ dashboardUrl }&tab=Settings&section=license`;
-
-	const label = isProUnlicensed
-		? __( 'Activate License', 'presto-player' )
-		: __( 'Upgrade Now', 'presto-player' );
+	// In the dashboard, open the license tab without a page load.
+	const openLicense = ( e ) => {
+		if ( history?.push ) {
+			e?.preventDefault?.();
+			history.push( { tab: 'Settings', section: 'license' } );
+		}
+	};
 
 	const onClick = ( e ) => {
-		if ( isProUnlicensed ) {
-			e?.preventDefault?.();
-			if ( history?.push ) {
-				history.push( { tab: 'Settings', section: 'license' } );
-			} else {
-				window.location.href = licenseSettingsHref;
-			}
+		if ( state === PRO_STATES.NO_KEY && history?.push ) {
+			openLicense( e );
 			return;
 		}
-		// Skip when an <a target="_blank" href> already handles the click,
-		// otherwise we'd double-open the pricing page.
-		const target = e?.currentTarget;
-		if ( target?.tagName === 'A' && target.target === '_blank' ) {
+		// A link already goes to its own href, in a new tab when it should.
+		// Acting here too would open the page twice.
+		if ( e?.currentTarget?.tagName === 'A' || ! href ) {
 			return;
 		}
-		window.open( externalUpgradeLink, '_blank', 'noopener noreferrer' );
+		if ( external ) {
+			window.open( href, '_blank', 'noopener noreferrer' );
+			return;
+		}
+		window.location.href = href;
 	};
 
 	return {
+		state,
+		message,
 		label,
-		isProUnlicensed,
-		isLicenseInvalid,
-		isProPluginActive,
-		isPremium,
-		hasLicenseKey,
-		href: isProUnlicensed ? licenseSettingsHref : externalUpgradeLink,
-		licenseSettingsHref,
-		externalUpgradeLink,
-		renewLink,
+		href,
+		external,
+		target: external ? '_blank' : '_self',
+		rel: external ? 'noopener noreferrer' : undefined,
+		showButton: !! ( label && href ),
 		onClick,
+		isPremium,
+		isProUnlicensed,
+		isLicenseInvalid: state === PRO_STATES.EXPIRED,
+		// A key that fails the check may be wrong or revoked, not expired:
+		// also offer the license tab to enter another one.
+		showLicenseLink: state === PRO_STATES.EXPIRED,
+		licenseLinkLabel: __( 'Change license key', 'presto-player' ),
+		openLicense,
+		isProPluginActive: !! data.isProPluginActive,
+		hasLicenseKey: !! data.hasLicenseKey,
+		licenseSettingsHref: links.license,
+		externalUpgradeLink: links.pricing,
+		renewLink: links.renew,
 	};
 };
 

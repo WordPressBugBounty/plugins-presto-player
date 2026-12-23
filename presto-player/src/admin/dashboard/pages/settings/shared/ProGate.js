@@ -1,11 +1,25 @@
 import { Button, Container, Title, Text } from '@bsf/force-ui';
 import { Lock } from 'lucide-react';
 import useUpgradeCTA from '../../../hooks/useUpgradeCTA';
+import { PRO_STATES } from '../../../hooks/proState';
 import { useHistory } from '../../../router/router';
 
 const ProGate = ( { children, enabled, title, description } ) => {
 	const history = useHistory();
-	const { label, href, onClick, isProUnlicensed } = useUpgradeCTA( history );
+	const {
+		state,
+		message,
+		label,
+		href,
+		target,
+		rel,
+		onClick,
+		showButton,
+		showLicenseLink,
+		licenseLinkLabel,
+		licenseSettingsHref,
+		openLicense,
+	} = useUpgradeCTA( history );
 
 	if ( enabled ) {
 		return children;
@@ -34,20 +48,39 @@ const ProGate = ( { children, enabled, title, description } ) => {
 						<Text size="sm" className="text-text-secondary leading-5">
 							{ description }
 						</Text>
+						{ state !== PRO_STATES.NOT_INSTALLED && (
+							<Text size="sm" className="text-text-primary leading-5">
+								{ message }
+							</Text>
+						) }
 					</Container>
 
-					<Button
-						tag="a"
-						href={ href }
-						target={ isProUnlicensed ? '_self' : '_blank' }
-						rel={ isProUnlicensed ? undefined : 'noreferrer' }
-						onClick={ onClick }
-						variant="primary"
-						size="sm"
-						className="mt-1 no-underline hover:no-underline"
-					>
-						{ label }
-					</Button>
+					{ showButton && (
+						<Button
+							tag="a"
+							href={ href }
+							target={ target }
+							rel={ rel }
+							onClick={ onClick }
+							variant="primary"
+							size="sm"
+							className="mt-1 no-underline hover:no-underline"
+						>
+							{ label }
+						</Button>
+					) }
+
+					{ showLicenseLink && (
+						<Button
+							tag="a"
+							href={ licenseSettingsHref }
+							onClick={ openLicense }
+							variant="link"
+							size="xs"
+						>
+							{ licenseLinkLabel }
+						</Button>
+					) }
 				</Container>
 			</div>
 		</div>

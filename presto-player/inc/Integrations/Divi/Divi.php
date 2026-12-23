@@ -224,6 +224,17 @@ class Divi {
 			wp_send_json_error( array( 'message' => __( 'Video not found.', 'presto-player' ) ), 404 );
 		}
 
+		// edit_posts only gates the endpoint; private or draft media must still be readable by this user.
+		if ( ! current_user_can( 'read_post', $id ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'presto-player' ) ), 403 );
+		}
+
+		// read_post ignores post passwords. Keep a password-protected item hidden, as on
+		// the front end, unless this user can edit it.
+		if ( post_password_required( $video->post ) && ! current_user_can( 'edit_post', $id ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to do this.', 'presto-player' ) ), 403 );
+		}
+
 		wp_send_json_success( $video->getAttributes() );
 	}
 

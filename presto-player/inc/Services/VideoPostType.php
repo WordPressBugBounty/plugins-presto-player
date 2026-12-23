@@ -258,7 +258,7 @@ class VideoPostType {
 	public function renderShortcodeColumn( $post_ID ) {
 		ob_start();
 		?>
-		<code>[presto_player id=<?php echo (int) $post_ID; ?>]</code>
+		<code>[presto_player id="<?php echo (int) $post_ID; ?>" /]</code>
 		<?php
 		return ob_get_clean();
 	}
@@ -825,6 +825,13 @@ class VideoPostType {
 	 * @return string The filtered title, either the original title or the video's title if the original is empty.
 	 */
 	public function filterVideoTitle( $title, $post_id = 0 ) {
+		// An empty id means core had no post to give us (e.g. get_the_title() on a
+		// deleted attachment). get_post_type( 0 ) would fall back to the global
+		// post, which can be the very Media Hub item being rendered, and resolving
+		// its title re-enters this filter forever.
+		if ( empty( $post_id ) ) {
+			return $title;
+		}
 		if ( get_post_type( $post_id ) !== $this->post_type ) {
 			return $title;
 		}

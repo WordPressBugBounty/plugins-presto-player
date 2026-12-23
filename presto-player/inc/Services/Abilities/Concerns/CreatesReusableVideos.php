@@ -534,7 +534,7 @@ trait CreatesReusableVideos {
 		return array(
 			'title'     => (string) $video->title,
 			'url'       => $page_id ? (string) get_permalink( $page_id ) : '',
-			'shortcode' => '[presto_player id=' . $post_id . ']',
+			'shortcode' => '[presto_player id="' . $post_id . '" /]',
 			'video_id'  => (int) $video->id,
 			'post_id'   => $post_id,
 			'reused'    => (bool) $reused,

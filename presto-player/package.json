@@ -13,6 +13,7 @@
     "languages/**",
     "templates/**",
     "vendor/**",
+    "!vendor/bin/**",
     "dist/**",
     "*.php",
     "readme.txt",

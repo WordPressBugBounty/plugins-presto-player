@@ -4,7 +4,7 @@ Donate link: https://prestoplayer.com
 Tags: video, audio, video player, youtube, vimeo
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 4.5.11
+Stable tag: 4.5.12
 
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -95,7 +95,9 @@ Presto Player can connect to the third-party services below. Each connection, th
 * YouTube: [Terms of Service](https://www.youtube.com/t/terms) and [Privacy Policy](https://policies.google.com/privacy)
 * Vimeo: [Terms of Service](https://vimeo.com/terms) and [Privacy Policy](https://vimeo.com/privacy)
 
-**Usage tracking (opt-in, disabled by default):** If you explicitly opt in, the plugin periodically sends non-sensitive environment data — such as PHP and WordPress versions, active plugins and theme, site locale, and which plugin features are used — to Brainstorm Force to help improve the product. It is off until you give consent, and you can opt out at any time.
+**Onboarding email updates and usage tracking:** Guided setup starts with a single option for email updates and usage sharing selected. Continuing with it selected sends your name, email address, and site domain to Brainstorm Force for Presto Player updates and enables usage sharing. Clear the checkbox or choose Skip to record both preferences as off. Exiting guided setup before making this choice also turns usage sharing off.
+
+When usage tracking is enabled, the plugin periodically sends environment and usage data to Brainstorm Force to help improve the product. This includes PHP and WordPress versions, active plugins and theme, site locale, and which plugin features are used. You can change the usage sharing preference in Settings → Contribute. Brainstorm Force plugins send one shared usage report, so if another Brainstorm Force plugin on the site has usage sharing on, that report can still include Presto Player usage data while Presto Player's own setting is off.
 
 * [Usage tracking details](https://store.brainstormforce.com/usage-tracking/) and [Privacy Policy](https://store.brainstormforce.com/privacy-policy/)
 
@@ -158,6 +160,20 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 
 
 == Changelog ==
+
+= 4.5.12 =
+* Improvement: Clearer upgrade and license prompts when Presto Player Pro is inactive, unlicensed or expired.
+* Fixed: Pages with a playlist or Bunny.net shortcode no longer show a critical error when Presto Player Pro is inactive.
+* Fixed: Clicking the Pro Bunny.net option in the block editor now opens the upgrade pop-up instead of failing.
+* Fixed: One invalid YouTube URL no longer stops the other YouTube players on the same page.
+* Fixed: Copied video shortcodes now use the self-closing form, so content after the shortcode is no longer hidden.
+* Fixed: Deleting a video's media file no longer causes a memory error.
+* Fixed: Corrected a typo in the Bunny.net connection progress messages.
+* Fixed: Presto Player admin screens no longer request a missing font file.
+* Fixed: The block editor no longer logs console errors, including a failed settings request for editors and authors.
+* Fixed: Removed a PHP 8 deprecation notice in the Bunny.net library.
+* Fixed: Onboarding now uses one checkbox for email updates and usage sharing.
+* Security: Improved the security of the plugin. Props to Pedro Delgado for responsible disclosure.
 
 = 4.5.11 =
 * Fixed: A Bunny.net caption no longer disappears from the block when deleting it fails.

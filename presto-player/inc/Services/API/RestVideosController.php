@@ -246,15 +246,17 @@ class RestVideosController extends \WP_REST_Controller {
 		// is what update_item_permissions_check() gates.
 		$match = empty( $existing->data[0] ) ? null : $existing->data[0];
 		if ( $match && ! $this->canEditVideo( $match ) ) {
-			$created = $match;
+			// Only the id plus what the caller sent, so the lookup can't read a foreign row.
+			$response_item = array_merge( (array) $item, array( 'id' => (int) $match->id ) );
 		} else {
 			$created = $video->updateOrCreate( $where, $item );
 			if ( is_wp_error( $created ) ) {
 				return $created;
 			}
+			$response_item = $created->toArray();
 		}
 
-		$data = $this->prepare_item_for_response( $created->toArray(), $request );
+		$data = $this->prepare_item_for_response( $response_item, $request );
 		if ( is_wp_error( $data ) ) {
 			return $data;
 		}
@@ -299,15 +301,20 @@ class RestVideosController extends \WP_REST_Controller {
 	 * @return WP_Error|WP_REST_Response
 	 */
 	public function get_items( $request ) {
-		$video = new Video();
-		$items = $video->fetch(
-			array(
-				'per_page' => 10000,
-				'order_by' => array(
-					'created_at' => 'ASC',
-				),
-			)
+		$args = array(
+			'per_page' => 10000,
+			'order_by' => array(
+				'created_at' => 'ASC',
+			),
 		);
+
+		// Same boundary as canEditVideo(): without edit_others_posts, list only your own rows.
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			$args['created_by'] = get_current_user_id();
+		}
+
+		$video = new Video();
+		$items = $video->fetch( $args );
 		if ( is_wp_error( $items ) ) {
 			return $items;
 		}
@@ -316,6 +323,7 @@ class RestVideosController extends \WP_REST_Controller {
 			return new \WP_Error( 'error', 'Something went wrong' );
 		}
 
+		$data = array();
 		foreach ( $items->data as $item ) {
 			$itemdata = $this->prepare_item_for_response( $item->toArray(), $request );
 			$data[]   = $this->prepare_response_for_collection( $itemdata );
@@ -375,6 +383,17 @@ class RestVideosController extends \WP_REST_Controller {
 	 * @return WP_Error|bool
 	 */
 	public function update_item_permissions_check( $request ) {
+		return $this->checkVideoAccess( $request, array( $this, 'canEditVideo' ) );
+	}
+
+	/**
+	 * Shared per-row gate for the read and update routes.
+	 *
+	 * @param WP_REST_Request $request Full data about the request.
+	 * @param callable        $can     Row-level check, given the Video.
+	 * @return WP_Error|bool
+	 */
+	protected function checkVideoAccess( $request, $can ) {
 		if ( ! current_user_can( 'upload_files' ) ) {
 			return false;
 		}
@@ -388,7 +407,7 @@ class RestVideosController extends \WP_REST_Controller {
 			);
 		}
 
-		return $this->canEditVideo( $video );
+		return $can( $video );
 	}
 
 	/**
@@ -417,17 +436,39 @@ class RestVideosController extends \WP_REST_Controller {
 	 * @return WP_Error|bool
 	 */
 	public function get_items_permissions_check( $request ) {
-		return $this->get_item_permissions_check( $request );
+		return current_user_can( 'upload_files' );
 	}
 
 	/**
-	 * Check if a given request has access to get items
+	 * Check if a given request has access to get a specific item.
 	 *
 	 * @param WP_REST_Request $request Full data about the request.
 	 * @return WP_Error|bool
 	 */
 	public function get_item_permissions_check( $request ) {
-		return current_user_can( 'upload_files' );
+		return $this->checkVideoAccess( $request, array( $this, 'canReadVideo' ) );
+	}
+
+	/**
+	 * Whether the current user may read a video row.
+	 *
+	 * Anyone who can edit it, or anyone who can read a post it is actually
+	 * embedded in, since a published embed already exposes the source on the
+	 * front end. The embed is confirmed against the post's blocks rather than the
+	 * row's post_id alone: that column is unset or stale on most rows (see
+	 * Video::taggedPostScope()), so a stale value pointing at an unrelated
+	 * published post would otherwise over-grant read of a private video's source.
+	 *
+	 * @param Video $video Video row to test.
+	 * @return bool
+	 */
+	protected function canReadVideo( $video ) {
+		if ( $this->canEditVideo( $video ) ) {
+			return true;
+		}
+
+		$post_id = (int) $video->post_id;
+		return current_user_can( 'read_post', $post_id ) && $video->embeddedInPost( $post_id );
 	}
 
 	/**

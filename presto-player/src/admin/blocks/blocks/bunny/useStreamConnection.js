@@ -59,7 +59,7 @@ export default ( onRefetch ) => {
 			setSaving( true );
 			setSaveMessage(
 				__(
-					'Setting up public video library. This make take a few moments...',
+					'Setting up public video library. This may take a few moments...',
 					'presto-player'
 				)
 			);
@@ -94,7 +94,7 @@ export default ( onRefetch ) => {
 			setSaving( true );
 			setSaveMessage(
 				__(
-					'Setting up private video library. This make take a few moments...',
+					'Setting up private video library. This may take a few moments...',
 					'presto-player'
 				)
 			);

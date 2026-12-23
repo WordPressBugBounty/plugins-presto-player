@@ -17,6 +17,7 @@ export declare function isMobile(): boolean;
  * Is iOS Youtube Fullscreen.
  */
 export declare function isiOSYoutubeFullscreen(player: any): boolean;
+export declare function getYoutubeId(url: string): string | null;
 export declare function isWebView(): boolean;
 export declare function isAndroidWebView(): boolean;
 export declare function parseColor(color: any): any[];

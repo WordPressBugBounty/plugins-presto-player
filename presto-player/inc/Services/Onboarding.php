@@ -14,6 +14,31 @@ namespace PrestoPlayer\Services;
 class Onboarding {
 
 	/**
+	 * Option key holding the lead (name and email) the wizard collected.
+	 *
+	 * Autoload is off because it holds PII. Rows saved by 4.2.0–4.5.4 also
+	 * carry an `opt_in` key; see OnboardingLeadBackfillUpgrade.
+	 *
+	 * @var string
+	 */
+	const USER_INFO_OPTION = 'presto_player_onboarding_user_info';
+
+	/**
+	 * WP-Cron hook that sends a lead stored by 4.2.0–4.5.4, once.
+	 *
+	 * @var string
+	 */
+	const BACKFILL_HOOK = 'presto_player_backfill_onboarding_lead';
+
+	/**
+	 * Wizard steps that come after the usage tracking choice. The admin
+	 * can only reach them by submitting that choice (Continue or Skip).
+	 *
+	 * @var string[]
+	 */
+	const STEPS_AFTER_USAGE_CHOICE = array( 'premium_features', 'integrations' );
+
+	/**
 	 * Option key for onboarding completion status.
 	 *
 	 * @var string
@@ -45,6 +70,7 @@ class Onboarding {
 		add_action( 'rest_api_init', array( $this, 'register_rest_routes' ) );
 		add_action( 'admin_init', array( $this, 'maybe_redirect_to_onboarding' ) );
 		add_action( 'admin_init', array( $this, 'suppress_partner_redirects' ), 1 );
+		add_action( self::BACKFILL_HOOK, array( $this, 'backfill_lead' ) );
 	}
 
 	/**
@@ -173,11 +199,19 @@ class Onboarding {
 		update_option( $this->status_option, 'yes' );
 
 		if ( 'skipped' === $status ) {
+			$step = (string) $request->get_param( 'skipped_on_step' );
+
+			// Usage tracking needs consent. Leaving before the usage choice
+			// was submitted turns tracking off, even if an earlier run or the
+			// settings page left it on. Leaving after it keeps the choice.
+			if ( ! in_array( $step, self::STEPS_AFTER_USAGE_CHOICE, true ) ) {
+				update_site_option( 'presto-player_usage_optin', 'no' );
+			}
+
 			// A completion is sticky — a later re-run that gets bailed on
 			// shouldn't downgrade the recorded outcome.
 			if ( 'completed' !== get_option( $this->result_option ) ) {
 				update_option( $this->result_option, 'skipped', false );
-				$step = (string) $request->get_param( 'skipped_on_step' );
 				if ( '' !== $step ) {
 					update_option( $this->skipped_step_option, $step, false );
 				} else {
@@ -286,7 +320,7 @@ class Onboarding {
 
 		update_site_option( 'presto-player_usage_optin', $request->get_param( 'usageOptIn' ) ? 'yes' : 'no' );
 
-		$option_key = 'presto_player_onboarding_user_info';
+		$option_key = self::USER_INFO_OPTION;
 
 		if ( ! $request->get_param( 'subscribe' ) ) {
 			delete_option( $option_key );
@@ -311,9 +345,119 @@ class Onboarding {
 			update_option( $option_key, $user_info );
 		}
 
+		// The server drops leads without a first name, and WordPress leaves
+		// first_name blank by default. Fall back to the display name for the
+		// lead only; the stored row keeps what the admin typed.
+		if ( '' === (string) $first_name ) {
+			$first_name = wp_get_current_user()->display_name;
+		}
+
 		$this->generate_lead( $first_name, $last_name, $email );
 
 		return new \WP_REST_Response( array( 'success' => true ), 200 );
+	}
+
+	/**
+	 * Send a lead stored by 4.2.0–4.5.4, once. Runs from WP-Cron.
+	 *
+	 * Those versions posted leads to a route the metrics server never had,
+	 * so none arrived. OnboardingLeadBackfillUpgrade schedules this once per
+	 * site. There is no retry: `synced` is set only when the server confirms
+	 * the send, and nothing schedules it again.
+	 *
+	 * @return void
+	 */
+	public function backfill_lead() {
+		$user_info = get_option( self::USER_INFO_OPTION );
+
+		// Re-read at send time so the latest choice wins: the admin may have
+		// saved or cleared the row since this was scheduled.
+		if ( ! is_array( $user_info ) || true !== ( $user_info['opt_in'] ?? null ) || ! empty( $user_info['synced'] ) ) {
+			return;
+		}
+
+		$email = isset( $user_info['email'] ) && is_string( $user_info['email'] ) ? $user_info['email'] : '';
+		if ( ! is_email( $email ) ) {
+			return;
+		}
+
+		// 4.2.0–4.5.4 turned usage sharing on with every opt-in. If it is off
+		// now, here or network-wide, the admin changed their mind: skip.
+		if ( 'yes' !== get_option( 'presto-player_usage_optin' ) || 'no' === get_site_option( 'presto-player_usage_optin' ) ) {
+			return;
+		}
+
+		$response = $this->generate_lead(
+			$this->backfill_first_name( $user_info, $email ),
+			isset( $user_info['last_name'] ) && is_string( $user_info['last_name'] ) ? $user_info['last_name'] : '',
+			$email,
+			// Nobody waits on cron, so wait for the reply to learn whether it was sent.
+			array(
+				'blocking' => true,
+				'timeout'  => 15,
+			)
+		);
+
+		$sent = false;
+		if ( is_array( $response ) ) {
+			$code = (int) wp_remote_retrieve_response_code( $response );
+			$body = json_decode( wp_remote_retrieve_body( $response ), true );
+			$sent = $code >= 200 && $code < 300 && is_array( $body ) && true === ( $body['success'] ?? null );
+		}
+
+		if ( $sent ) {
+			// Re-read from the database, not this request's cache, and write only
+			// onto the same old row: never onto a row the admin saved meanwhile.
+			wp_cache_delete( self::USER_INFO_OPTION, 'options' );
+			$current = get_option( self::USER_INFO_OPTION );
+			if ( is_array( $current ) && array_key_exists( 'opt_in', $current ) && ( $current['email'] ?? null ) === $email ) {
+				$current['synced'] = time();
+				update_option( self::USER_INFO_OPTION, $current, false );
+			}
+		}
+
+		if ( apply_filters( 'presto_player_usage_events_enabled', true ) ) {
+			$events = Usage::events();
+			if ( $events ) {
+				$events->track( 'onboarding_lead_backfill', $sent ? 'sent' : 'failed' );
+			}
+		}
+	}
+
+	/**
+	 * First name for a backfilled lead. The server drops leads without one.
+	 *
+	 * Uses the stored name, then the display name of the user with the lead's
+	 * email, then the first administrator's. Never the current user: cron has
+	 * none, and in any other request it may not be the person who signed up.
+	 *
+	 * @param array<mixed> $user_info Stored lead.
+	 * @param string       $email     Lead email.
+	 * @return string
+	 */
+	private function backfill_first_name( $user_info, $email ) {
+		$first_name = isset( $user_info['first_name'] ) && is_string( $user_info['first_name'] ) ? trim( $user_info['first_name'] ) : '';
+		if ( '' !== $first_name ) {
+			return $first_name;
+		}
+
+		$user = get_user_by( 'email', $email );
+		if ( $user && '' !== $user->display_name ) {
+			return $user->display_name;
+		}
+
+		$admin_names = get_users(
+			array(
+				'role'        => 'administrator',
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+				'number'      => 1,
+				'fields'      => 'display_name',
+				'count_total' => false,
+			)
+		);
+
+		return isset( $admin_names[0] ) ? (string) $admin_names[0] : '';
 	}
 
 	/**
@@ -322,19 +466,15 @@ class Onboarding {
 	 * Uses the shared subscribe route that SureForms, SureDash and Presto
 	 * Capture use; `source` tells the server which product the lead is for.
 	 *
-	 * @param string $first_name First name.
-	 * @param string $last_name  Last name.
-	 * @param string $email      Email address.
+	 * @param string               $first_name First name.
+	 * @param string               $last_name  Last name.
+	 * @param string               $email      Email address.
+	 * @param array<string, mixed> $args       Request args that replace the defaults, such as `blocking` and `timeout`.
+	 * @return array<string, mixed>|\WP_Error|null The response, or null when there is no email.
 	 */
-	private function generate_lead( $first_name, $last_name, $email ) {
+	private function generate_lead( $first_name, $last_name, $email, $args = array() ) {
 		if ( empty( $email ) ) {
-			return;
-		}
-
-		// The server drops leads without a first name, and WordPress leaves
-		// first_name blank by default. Fall back to the display name.
-		if ( '' === (string) $first_name ) {
-			$first_name = wp_get_current_user()->display_name;
+			return null;
 		}
 
 		$metrics_domain = trailingslashit(
@@ -357,16 +497,19 @@ class Onboarding {
 			'OPT_IN'     => true,
 		);
 
-		wp_safe_remote_post(
+		return wp_safe_remote_post(
 			$lead_endpoint,
-			array(
-				'method'   => 'POST',
-				'body'     => wp_json_encode( $lead_data ),
-				'headers'  => array(
-					'Content-Type' => 'application/json',
+			array_merge(
+				array(
+					'method'   => 'POST',
+					'body'     => wp_json_encode( $lead_data ),
+					'headers'  => array(
+						'Content-Type' => 'application/json',
+					),
+					'timeout'  => 5,
+					'blocking' => false,
 				),
-				'timeout'  => 5,
-				'blocking' => false,
+				$args
 			)
 		);
 	}

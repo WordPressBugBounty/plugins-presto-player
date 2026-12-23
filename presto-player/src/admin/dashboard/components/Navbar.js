@@ -15,6 +15,7 @@ import WhatsNewRSS from './WhatsNew';
 import UpgradeNotice from './UpgradeNotice';
 import PromoBar from './PromoBar';
 import usePromotion from '../hooks/usePromotion';
+import { PRO_STATES, getProState } from '../hooks/proState';
 
 const NAV_ITEMS_ALL = [
 	{ slug: 'Dashboard', text: __( 'Dashboard', 'presto-player' ) },
@@ -82,6 +83,15 @@ const Navbar = () => {
 		: false;
 
 	const premiumVersionName = __( 'Pro', 'presto-player' );
+
+	// No badge when Pro isn't installed: that's every free site.
+	const proState = getProState( window?.prestoPlayer );
+	const proStateBadge = {
+		[ PRO_STATES.INACTIVE ]: __( 'Pro inactive', 'presto-player' ),
+		[ PRO_STATES.NO_KEY ]: __( 'Unlicensed', 'presto-player' ),
+		[ PRO_STATES.EXPIRED ]: __( 'License expired', 'presto-player' ),
+		[ PRO_STATES.INCOMPATIBLE ]: __( 'Pro needs update', 'presto-player' ),
+	}[ proState ];
 
 	const topHeaderRightItems = [
 		{
@@ -201,37 +211,36 @@ const Navbar = () => {
 							/>
 						</Tooltip>
 
-						{ window?.prestoPlayer?.license_status === 'licensed' &&
-							PRO_VERSION && (
-								<Tooltip
-									arrow
-									placement="bottom"
-									className=""
-									title={ premiumVersionName }
-									triggers={ [ 'hover', 'focus' ] }
-									variant="dark"
-								>
-									<Badge
-										label={ PRO_VERSION }
-										className="cursor-default !text-[#991ef7] !bg-[#991ef7]/10 !border-[#991ef7]/20"
-										size="sm"
-										variant="neutral"
-										closable={ false }
-									/>
-								</Tooltip>
-							) }
-
-						{ window?.prestoPlayer?.license_status === 'unlicensed' && (
+						{ proState === PRO_STATES.ACTIVE && PRO_VERSION && (
 							<Tooltip
 								arrow
 								placement="bottom"
 								className=""
-								title={ __( 'Unlicensed', 'presto-player' ) }
+								title={ premiumVersionName }
 								triggers={ [ 'hover', 'focus' ] }
 								variant="dark"
 							>
 								<Badge
-									label={ __( 'Unlicensed', 'presto-player' ) }
+									label={ PRO_VERSION }
+									className="cursor-default !text-[#991ef7] !bg-[#991ef7]/10 !border-[#991ef7]/20"
+									size="sm"
+									variant="neutral"
+									closable={ false }
+								/>
+							</Tooltip>
+						) }
+
+						{ proStateBadge && (
+							<Tooltip
+								arrow
+								placement="bottom"
+								className=""
+								title={ proStateBadge }
+								triggers={ [ 'hover', 'focus' ] }
+								variant="dark"
+							>
+								<Badge
+									label={ proStateBadge }
 									className="cursor-default"
 									size="sm"
 									variant="red"

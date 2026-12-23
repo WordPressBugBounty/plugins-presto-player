@@ -90,7 +90,8 @@ const UpgradeToPro = ( { layout = 'vertical' } ) => {
 	];
 
 	const history = useHistory();
-	const { label, onClick, isPremium } = useUpgradeCTA( history );
+	const { label, onClick, isPremium, showButton, message } =
+		useUpgradeCTA( history );
 	const { content: offer, endsAt, now } = usePromotion( 'upgrade_card' );
 
 	if ( isPremium ) {
@@ -191,19 +192,26 @@ const UpgradeToPro = ( { layout = 'vertical' } ) => {
 
 			{ offer && <OfferPrice offer={ offer } /> }
 
-			<Button
-				className="w-full shadow-lg"
-				size="md"
-				variant="primary"
-				onClick={
-					offer
-						? () =>
-								window.open( offer.cta.url, '_blank', 'noopener,noreferrer' )
-						: onClick
-				}
-			>
-				{ offer ? offer.cta.label : label }
-			</Button>
+			{ /* No action for this user, e.g. Pro is inactive and they can't activate plugins: say who can. */ }
+			{ offer || showButton ? (
+				<Button
+					className="w-full shadow-lg"
+					size="md"
+					variant="primary"
+					onClick={
+						offer
+							? () =>
+									window.open( offer.cta.url, '_blank', 'noopener,noreferrer' )
+							: onClick
+					}
+				>
+					{ offer ? offer.cta.label : label }
+				</Button>
+			) : (
+				<Text size="sm" className="text-text-secondary text-sm leading-5">
+					{ message }
+				</Text>
+			) }
 
 			{ offer?.countdown && (
 				<div className="flex items-center justify-center gap-1.5 text-xs text-text-secondary">

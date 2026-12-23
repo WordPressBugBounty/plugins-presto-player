@@ -7,6 +7,7 @@ import {
 	ExternalLink,
 } from 'lucide-react';
 import useUpgradeCTA from '../../hooks/useUpgradeCTA';
+import { PRO_STATES } from '../../hooks/proState';
 import useCompleteOnboarding from '../../hooks/useCompleteOnboarding';
 
 import { __ } from '@wordpress/i18n';
@@ -78,21 +79,19 @@ const FEATURES = [
 ];
 
 const PremiumFeatures = ( { goToNextStep, goToPreviousStep } ) => {
-	const {
-		isProUnlicensed,
-		isPremium,
-		licenseSettingsHref,
-		externalUpgradeLink,
-	} = useUpgradeCTA();
+	const { state, message, label, href, external, showButton, isPremium } =
+		useUpgradeCTA();
 	const { completeOnboarding, isSubmitting } = useCompleteOnboarding();
 
-	const handleUpgradeClick = isProUnlicensed
-		? () => completeOnboarding( licenseSettingsHref )
-		: () => window.open( externalUpgradeLink, '_blank', 'noopener noreferrer' );
+	const handleUpgradeClick = external
+		? () => window.open( href, '_blank', 'noopener noreferrer' )
+		: () => completeOnboarding( href );
 
-	const upgradeLabel = isProUnlicensed
-		? __( 'Activate License', 'presto-player' )
-		: __( 'Upgrade to Pro', 'presto-player' );
+	// Without Pro, this step keeps its own wording.
+	const upgradeLabel =
+		state === PRO_STATES.NOT_INSTALLED
+			? __( 'Upgrade to Pro', 'presto-player' )
+			: label;
 
 	const renderFeatureBadge = ( type ) => {
 		if ( type === 'free' ) {
@@ -138,11 +137,13 @@ const PremiumFeatures = ( { goToNextStep, goToPreviousStep } ) => {
 			'Your Pro license is active — every feature below is ready to use.',
 			'presto-player'
 		);
-	} else if ( isProUnlicensed ) {
+	} else if ( state === PRO_STATES.NO_KEY ) {
 		subtitle = __(
 			'Your Pro features are ready — activate your license to start using them.',
 			'presto-player'
 		);
+	} else if ( state !== PRO_STATES.NOT_INSTALLED ) {
+		subtitle = message;
 	} else {
 		subtitle = __(
 			'A quick tour of everything you can do — included features are ready to use, and you can unlock the rest anytime.',
@@ -232,7 +233,7 @@ const PremiumFeatures = ( { goToNextStep, goToPreviousStep } ) => {
 					>
 						{ __( 'Skip', 'presto-player' ) }
 					</Button>
-					{ ! isPremium && (
+					{ ! isPremium && showButton && (
 						<Button
 							icon={ <ExternalLink className="w-5 h-5" /> }
 							iconPosition="right"
@@ -241,10 +242,10 @@ const PremiumFeatures = ( { goToNextStep, goToPreviousStep } ) => {
 							type="button"
 							variant="ghost"
 							onClick={ handleUpgradeClick }
-							disabled={ isProUnlicensed && isSubmitting }
+							disabled={ ! external && isSubmitting }
 						>
 							{ upgradeLabel }
-							{ ! isProUnlicensed && (
+							{ external && (
 								<span className="sr-only">
 									{ __( '(opens in a new tab)', 'presto-player' ) }
 								</span>

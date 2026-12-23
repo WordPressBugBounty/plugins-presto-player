@@ -277,7 +277,7 @@ class BunnyCDN {
 		die();
 	}
 
-	public function UpdateZone( $zone_id = '', $data ) {
+	public function UpdateZone( $zone_id, $data ) {
 		if ( ! $this->api_key_account ) {
 			return array(
 				'status' => 'error',
@@ -1548,7 +1548,7 @@ class BunnyCDN {
 		$format = ( $format === null ) ? '%01.2f %s' : (string) $format;
 
 		// IEC prefixes (binary)
-		if ( $si == false or strpos( $force_unit, 'i' ) !== false ) {
+		if ( $si == false or strpos( (string) $force_unit, 'i' ) !== false ) {
 			$units = array( 'B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB' );
 			$mod   = 1024;
 		}

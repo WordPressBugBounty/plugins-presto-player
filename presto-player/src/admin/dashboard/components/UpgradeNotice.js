@@ -3,6 +3,7 @@ import { Button, Container } from '@bsf/force-ui';
 import { X as XIcon } from 'lucide-react';
 import { useHistory } from '../router/router';
 import useUpgradeCTA from '../hooks/useUpgradeCTA';
+import { PRO_STATES } from '../hooks/proState';
 
 import { __ } from '@wordpress/i18n';
 
@@ -40,12 +41,15 @@ const UpgradeNotice = () => {
 	);
 	const history = useHistory();
 	const {
+		state,
+		message,
 		label,
 		onClick,
-		isProUnlicensed,
-		isLicenseInvalid,
+		showButton,
 		isPremium,
-		renewLink,
+		showLicenseLink,
+		licenseLinkLabel,
+		openLicense,
 	} = useUpgradeCTA( history );
 
 	if ( isPremium ) {
@@ -61,47 +65,37 @@ const UpgradeNotice = () => {
 		setCookie( COOKIE_NAME, 'true', COOKIE_DAYS );
 	};
 
-	let lead;
-	if ( isLicenseInvalid ) {
-		lead = __(
-			'Your Presto Player Pro license has expired. Please renew to restore Pro Features, Premium Support & Automatic Plugin Updates.',
-			'presto-player'
-		);
-	} else if ( isProUnlicensed ) {
-		lead = __( "Your Pro license isn't activated yet.", 'presto-player' );
-	} else {
-		lead = __( 'Ready to go beyond free plan?', 'presto-player' );
-	}
-
-	// The shared hook's defaults send unlicensed users to the in-app license tab.
-	// For an *invalid* key we instead want the primary CTA to renew (external)
-	// and surface a secondary "Buy Subscription" link as an alternative path.
-	const primaryLabel = isLicenseInvalid
-		? __( 'Renew Now', 'presto-player' )
-		: label;
-	const primaryOnClick = isLicenseInvalid
-		? ( e ) => {
-				e?.preventDefault?.();
-				window.open( renewLink, '_blank', 'noopener noreferrer' );
-		  }
-		: onClick;
-
 	return (
 		<Container
 			className="relative bg-brand-background-hover-100 p-2 text-xs text-center gap-1"
 			align="center"
 		>
 			<p className="text-text-primary w-full lg:mx-0 m-0 p-0">
-				<span className="font-semibold text-xs">{ lead }</span>{ ' ' }
-				<Button
-					variant="link"
-					className="p-0 [&>span]:p-0 underline underline-offset-2 font-normal"
-					size="xs"
-					onClick={ primaryOnClick }
-				>
-					{ primaryLabel }
-				</Button>
-				{ ! isProUnlicensed && (
+				<span className="font-semibold text-xs">{ message }</span>{ ' ' }
+				{ showButton && (
+					<Button
+						variant="link"
+						className="p-0 [&>span]:p-0 underline underline-offset-2 font-normal"
+						size="xs"
+						onClick={ onClick }
+					>
+						{ label }
+					</Button>
+				) }
+				{ showLicenseLink && (
+					<>
+						{ ' ' + __( 'or', 'presto-player' ) + ' ' }
+						<Button
+							variant="link"
+							className="p-0 [&>span]:p-0 underline underline-offset-2 font-normal"
+							size="xs"
+							onClick={ openLicense }
+						>
+							{ licenseLinkLabel }
+						</Button>
+					</>
+				) }
+				{ state === PRO_STATES.NOT_INSTALLED && (
 					<span className="font-normal text-xs">
 						{ ' ' +
 							__( 'and unlock the full power of', 'presto-player' ) +

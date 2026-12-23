@@ -64,9 +64,9 @@ const QuickAccess = () => {
 			icon: <Crown className="w-4 h-4" />,
 			label: upgrade.label,
 			link: upgrade.href,
-			internal: upgrade.isProUnlicensed,
+			internal: ! upgrade.external,
 			onClick: upgrade.onClick,
-			condition: ! upgrade.isPremium,
+			condition: upgrade.showButton,
 		},
 	];
 

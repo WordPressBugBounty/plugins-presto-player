@@ -1,4 +1,18 @@
 *** Presto Player Changelog ***
+= 4.5.12 =
+* Improvement: Clearer upgrade and license prompts when Presto Player Pro is inactive, unlicensed or expired.
+* Fixed: Pages with a playlist or Bunny.net shortcode no longer show a critical error when Presto Player Pro is inactive.
+* Fixed: Clicking the Pro Bunny.net option in the block editor now opens the upgrade pop-up instead of failing.
+* Fixed: One invalid YouTube URL no longer stops the other YouTube players on the same page.
+* Fixed: Copied video shortcodes now use the self-closing form, so content after the shortcode is no longer hidden.
+* Fixed: Deleting a video's media file no longer causes a memory error.
+* Fixed: Corrected a typo in the Bunny.net connection progress messages.
+* Fixed: Presto Player admin screens no longer request a missing font file.
+* Fixed: The block editor no longer logs console errors, including a failed settings request for editors and authors.
+* Fixed: Removed a PHP 8 deprecation notice in the Bunny.net library.
+* Fixed: Onboarding now uses one checkbox for email updates and usage sharing.
+* Security: Improved the security of the plugin. Props to Pedro Delgado for responsible disclosure.
+
 = 4.5.11 =
 * Fixed: A Bunny.net caption no longer disappears from the block when deleting it fails.
 * Fixed: Replacing a Bunny.net video no longer keeps the previous video's Bunny.net captions.

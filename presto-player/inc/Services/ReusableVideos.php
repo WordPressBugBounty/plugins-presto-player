@@ -95,9 +95,12 @@ class ReusableVideos {
 	 * @return string The content of the block.
 	 */
 	public static function get( $id ) {
-		$content_post = get_post( $id );
-		$content      = $content_post ? $content_post->post_content : '';
-		return $content;
+		$post = 'pp_video_block' === get_post_type( $id ) ? get_post( $id ) : null;
+		if ( ! $post || post_password_required( $post ) ) {
+			return '';
+		}
+		$status = get_post_status_object( $post->post_status );
+		return ( $status && $status->public ) || current_user_can( 'read_post', $post->ID ) ? $post->post_content : '';
 	}
 
 	/**

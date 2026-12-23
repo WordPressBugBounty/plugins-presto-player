@@ -59,7 +59,7 @@ export default ( onRefetch ) => {
 			setSaving( true );
 			setSaveMessage(
 				__(
-					'Setting up storage zones. This make take a few minutes...',
+					'Setting up storage zones. This may take a few minutes...',
 					'presto-player'
 				)
 			);
@@ -91,7 +91,7 @@ export default ( onRefetch ) => {
 			setSaving( true );
 			setSaveMessage(
 				__(
-					'Setting up pull zones. This make take a few minutes...',
+					'Setting up pull zones. This may take a few minutes...',
 					'presto-player'
 				)
 			);

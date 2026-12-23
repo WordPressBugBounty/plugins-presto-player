@@ -310,7 +310,7 @@ class RestMediaListController extends \WP_REST_Controller {
 			'date'      => mysql_to_rfc3339( $post->post_date ),
 			'modified'  => mysql_to_rfc3339( $post->post_modified ),
 			'post_name' => $post->post_name,
-			'shortcode' => '[presto_player id=' . (int) $post->ID . ']',
+			'shortcode' => '[presto_player id="' . (int) $post->ID . '" /]',
 			'poster'    => (string) get_the_post_thumbnail_url( $post, 'medium' ),
 			'author'    => array(
 				'id'   => $author_id,

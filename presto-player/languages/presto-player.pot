@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Presto Player 4.5.11\n"
+"Project-Id-Version: Presto Player 4.5.12\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/presto-player\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-15T16:49:47+00:00\n"
+"POT-Creation-Date: 2026-12-23T08:35:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -20,8 +20,8 @@ msgstr ""
 #: inc/Services/Abilities/Module.php:411
 #: inc/Services/AdminNotices.php:285
 #: inc/Services/License/License.php:251
-#: inc/Services/Menu.php:43
 #: inc/Services/Menu.php:44
+#: inc/Services/Menu.php:45
 #: dist/blocks.js:1
 #: dist/dashboard.js:15
 msgid "Presto Player"
@@ -113,9 +113,9 @@ msgid "Presto Player Media"
 msgstr ""
 
 #: inc/Integrations/BeaverBuilder/ReusableVideoModule/Module.php:92
-#: inc/Services/Menu.php:112
 #: inc/Services/Menu.php:113
-#: inc/Services/Translation.php:111
+#: inc/Services/Menu.php:114
+#: inc/Services/Translation.php:112
 #: dist/dashboard.js:10
 #: dist/dashboard.js:28
 msgid "Settings"
@@ -165,6 +165,8 @@ msgid "Invalid nonce."
 msgstr ""
 
 #: inc/Integrations/Divi/Divi.php:213
+#: inc/Integrations/Divi/Divi.php:229
+#: inc/Integrations/Divi/Divi.php:235
 msgid "You are not allowed to do this."
 msgstr ""
 
@@ -178,7 +180,7 @@ msgstr ""
 #: inc/Services/Abilities/Abilities/VideoAbilities.php:957
 #: inc/Services/Abilities/Abilities/VideoAbilities.php:1265
 #: inc/Services/Abilities/Abilities/VideoAbilities.php:1269
-#: inc/Services/API/RestVideosController.php:386
+#: inc/Services/API/RestVideosController.php:405
 msgid "Video not found."
 msgstr ""
 
@@ -225,7 +227,7 @@ msgstr ""
 
 #: inc/Integrations/Elementor/VideoWidget.php:173
 #: inc/Services/Abilities/Concerns/CreatesReusableVideos.php:141
-#: inc/Services/Shortcodes.php:239
+#: inc/Services/Shortcodes.php:246
 #: dist/blocks.js:1
 #: dist/dashboard.js:28
 msgid "Video"
@@ -485,19 +487,19 @@ msgstr ""
 msgid "There was an issue updating the model."
 msgstr ""
 
-#: inc/Models/ReusableVideo.php:372
+#: inc/Models/ReusableVideo.php:373
 msgid "Invalid post ID."
 msgstr ""
 
-#: inc/Models/ReusableVideo.php:393
+#: inc/Models/ReusableVideo.php:394
 msgid "Failed to duplicate."
 msgstr ""
 
-#: inc/Models/ReusableVideo.php:520
+#: inc/Models/ReusableVideo.php:521
 msgid "Successfully duplicated."
 msgstr ""
 
-#: inc/Models/Video.php:617
+#: inc/Models/Video.php:659
 msgid "Another video already points at that video post."
 msgstr ""
 
@@ -518,26 +520,26 @@ msgstr ""
 
 #: inc/Seeds/AudioPresetSeeder.php:35
 #: inc/Seeds/PresetSeeder.php:54
-#: inc/Services/Translation.php:147
+#: inc/Services/Translation.php:148
 #: dist/blocks.js:2
 msgid "Default"
 msgstr ""
 
 #: inc/Seeds/AudioPresetSeeder.php:63
 #: inc/Seeds/PresetSeeder.php:215
-#: inc/Services/Translation.php:149
+#: inc/Services/Translation.php:150
 msgid "Simple"
 msgstr ""
 
 #: inc/Seeds/AudioPresetSeeder.php:90
 #: inc/Seeds/PresetSeeder.php:265
-#: inc/Services/Translation.php:150
+#: inc/Services/Translation.php:151
 msgid "Minimal"
 msgstr ""
 
 #: inc/Seeds/AudioPresetSeeder.php:117
 #: inc/Seeds/PresetSeeder.php:105
-#: inc/Services/Translation.php:148
+#: inc/Services/Translation.php:149
 msgid "Course"
 msgstr ""
 
@@ -1516,15 +1518,15 @@ msgstr ""
 msgid "A video source is required."
 msgstr ""
 
-#: inc/Services/API/RestVideosController.php:266
+#: inc/Services/API/RestVideosController.php:268
 msgid "Cannot create video."
 msgstr ""
 
-#: inc/Services/API/RestVideosController.php:291
+#: inc/Services/API/RestVideosController.php:293
 msgid "Cannot get video."
 msgstr ""
 
-#: inc/Services/API/RestVideosController.php:353
+#: inc/Services/API/RestVideosController.php:361
 msgid "Cannot update video."
 msgstr ""
 
@@ -1577,7 +1579,7 @@ msgid "Previous"
 msgstr ""
 
 #: inc/Services/FeatureAnnounce.php:237
-#: inc/Services/Translation.php:134
+#: inc/Services/Translation.php:135
 #: dist/blocks.js:2
 #: dist/dashboard.js:1
 msgid "Next"
@@ -1596,7 +1598,7 @@ msgid "slide"
 msgstr ""
 
 #: inc/Services/FeatureAnnounce.php:307
-#: inc/Services/Menu.php:103
+#: inc/Services/Menu.php:104
 #: dist/dashboard.js:1
 #: dist/dashboard.js:10
 #: dist/dashboard.js:14
@@ -2119,7 +2121,6 @@ msgstr ""
 
 #: inc/Services/License/License.php:234
 #: dist/blocks.js:1
-#: dist/dashboard.js:1
 #: dist/dashboard.js:9
 msgid "Activate License"
 msgstr ""
@@ -2129,23 +2130,25 @@ msgid "Buy Subscription"
 msgstr ""
 
 #: inc/Services/License/License.php:242
-#: dist/dashboard.js:21
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
 msgid "Your Presto Player Pro license has expired. Please renew to restore Pro Features, Premium Support & Automatic Plugin Updates."
 msgstr ""
 
 #: inc/Services/License/License.php:243
-#: dist/dashboard.js:21
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
 msgid "Renew Now"
 msgstr ""
 
-#: inc/Services/Menu.php:65
 #: inc/Services/Menu.php:66
+#: inc/Services/Menu.php:67
 #: dist/dashboard.js:10
 msgid "Dashboard"
 msgstr ""
 
-#: inc/Services/Menu.php:75
 #: inc/Services/Menu.php:76
+#: inc/Services/Menu.php:77
 #: inc/Services/VideoPostType.php:453
 #: dist/dashboard.js:1
 #: dist/dashboard.js:10
@@ -2153,27 +2156,27 @@ msgstr ""
 msgid "Media Hub"
 msgstr ""
 
-#: inc/Services/Menu.php:83
 #: inc/Services/Menu.php:84
+#: inc/Services/Menu.php:85
 #: dist/dashboard.js:10
 #: dist/dashboard.js:12
 #: dist/dashboard.js:28
 msgid "Analytics"
 msgstr ""
 
-#: inc/Services/Menu.php:91
 #: inc/Services/Menu.php:92
+#: inc/Services/Menu.php:93
 #: dist/dashboard.js:10
 #: dist/dashboard.js:21
 #: dist/dashboard.js:28
 msgid "Emails"
 msgstr ""
 
-#: inc/Services/Menu.php:103
+#: inc/Services/Menu.php:104
 msgid "Presto Capture"
 msgstr ""
 
-#: inc/Services/Menu.php:103
+#: inc/Services/Menu.php:104
 #: dist/dashboard.js:1
 #: dist/dashboard.js:14
 #: dist/dashboard.js:18
@@ -2181,49 +2184,49 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: inc/Services/Menu.php:120
 #: inc/Services/Menu.php:121
+#: inc/Services/Menu.php:122
 #: dist/dashboard.js:1
 #: dist/dashboard.js:9
 #: dist/dashboard.js:10
 msgid "Learn"
 msgstr ""
 
-#: inc/Services/Menu.php:131
+#: inc/Services/Menu.php:132
 #: dist/dashboard.js:1
 #: dist/dashboard.js:9
 msgid "Upgrade to Pro"
 msgstr ""
 
-#: inc/Services/Menu.php:365
+#: inc/Services/Menu.php:362
 msgid "Build Your Video Community with SureDash"
 msgstr ""
 
-#: inc/Services/Menu.php:367
+#: inc/Services/Menu.php:364
 msgid "Create a members-only space around your video content with courses, forums, and community features."
 msgstr ""
 
-#: inc/Services/Menu.php:371
+#: inc/Services/Menu.php:368
 msgid "Sell Video Content with SureCart"
 msgstr ""
 
-#: inc/Services/Menu.php:373
+#: inc/Services/Menu.php:370
 msgid "Accept payments for courses, memberships, and digital downloads directly from your site."
 msgstr ""
 
-#: inc/Services/Menu.php:377
+#: inc/Services/Menu.php:374
 msgid "Automate Your Video Workflows with OttoKit"
 msgstr ""
 
-#: inc/Services/Menu.php:379
+#: inc/Services/Menu.php:376
 msgid "Trigger actions when videos are watched, emails captured, or goals reached — no code needed."
 msgstr ""
 
-#: inc/Services/Menu.php:383
+#: inc/Services/Menu.php:380
 msgid "Keep Emails Out of Spam with SureMail"
 msgstr ""
 
-#: inc/Services/Menu.php:385
+#: inc/Services/Menu.php:382
 msgid "Ensure video notifications and email captures actually reach your audience's inbox."
 msgstr ""
 
@@ -2511,7 +2514,7 @@ msgstr ""
 msgid "Refresh token has already been used."
 msgstr ""
 
-#: inc/Services/Onboarding.php:282
+#: inc/Services/Onboarding.php:316
 msgid "A valid email is required to subscribe to email updates."
 msgstr ""
 
@@ -2639,6 +2642,7 @@ msgstr ""
 #: inc/Services/Promotion.php:408
 #: dist/blocks.js:2
 #: dist/dashboard.js:18
+#: dist/dashboard.js:21
 msgid "or"
 msgstr ""
 
@@ -2691,11 +2695,11 @@ msgstr ""
 msgid "Usage tracking opt-in."
 msgstr ""
 
-#: inc/Services/Shortcodes.php:237
+#: inc/Services/Shortcodes.php:244
 msgid "Playlist"
 msgstr ""
 
-#: inc/Services/Shortcodes.php:238
+#: inc/Services/Shortcodes.php:245
 #: dist/blocks.js:1
 #: dist/dashboard.js:28
 msgid "Videos"
@@ -2724,201 +2728,205 @@ msgid "Something went wrong. Please refresh the page and try again."
 msgstr ""
 
 #: inc/Services/Translation.php:84
+msgid "Invalid YouTube video URL."
+msgstr ""
+
+#: inc/Services/Translation.php:85
 #: dist/blocks.js:2
 #: dist/blocks.js:3
 #: dist/dashboard.js:28
 msgid "Chapters"
 msgstr ""
 
-#: inc/Services/Translation.php:85
+#: inc/Services/Translation.php:86
 msgid "Show Chapters"
 msgstr ""
 
-#: inc/Services/Translation.php:86
+#: inc/Services/Translation.php:87
 msgid "Hide Chapters"
 msgstr ""
 
-#: inc/Services/Translation.php:87
+#: inc/Services/Translation.php:88
 msgid "Restart"
 msgstr ""
 
 #. translators: {seektime} is replaced with the number of seconds, e.g. "Rewind 10s"
-#: inc/Services/Translation.php:89
+#: inc/Services/Translation.php:90
 msgid "Rewind {seektime}s"
 msgstr ""
 
-#: inc/Services/Translation.php:90
+#: inc/Services/Translation.php:91
 msgid "Play"
 msgstr ""
 
-#: inc/Services/Translation.php:91
+#: inc/Services/Translation.php:92
 msgid "Pause"
 msgstr ""
 
 #. translators: {seektime} is replaced with the number of seconds, e.g. "Forward 10s"
-#: inc/Services/Translation.php:93
+#: inc/Services/Translation.php:94
 msgid "Forward {seektime}s"
 msgstr ""
 
-#: inc/Services/Translation.php:94
+#: inc/Services/Translation.php:95
 msgid "Seek"
 msgstr ""
 
 #. translators: {currentTime} = current playback time, {duration} = total video length
-#: inc/Services/Translation.php:96
+#: inc/Services/Translation.php:97
 msgid "{currentTime} of {duration}"
 msgstr ""
 
-#: inc/Services/Translation.php:97
+#: inc/Services/Translation.php:98
 msgid "Played"
 msgstr ""
 
-#: inc/Services/Translation.php:98
+#: inc/Services/Translation.php:99
 msgid "Buffered"
 msgstr ""
 
-#: inc/Services/Translation.php:99
+#: inc/Services/Translation.php:100
 msgid "Current time"
 msgstr ""
 
-#: inc/Services/Translation.php:100
+#: inc/Services/Translation.php:101
 #: dist/blocks.js:3
 msgid "Duration"
 msgstr ""
 
-#: inc/Services/Translation.php:101
+#: inc/Services/Translation.php:102
 #: dist/blocks.js:2
 #: dist/blocks.js:3
 msgid "Volume"
 msgstr ""
 
-#: inc/Services/Translation.php:102
+#: inc/Services/Translation.php:103
 msgid "Mute"
 msgstr ""
 
-#: inc/Services/Translation.php:103
+#: inc/Services/Translation.php:104
 msgid "Unmute"
 msgstr ""
 
-#: inc/Services/Translation.php:104
+#: inc/Services/Translation.php:105
 msgid "Enable captions"
 msgstr ""
 
-#: inc/Services/Translation.php:105
+#: inc/Services/Translation.php:106
 msgid "Disable captions"
 msgstr ""
 
-#: inc/Services/Translation.php:106
+#: inc/Services/Translation.php:107
 msgid "Download"
 msgstr ""
 
-#: inc/Services/Translation.php:107
+#: inc/Services/Translation.php:108
 msgid "Enter fullscreen"
 msgstr ""
 
-#: inc/Services/Translation.php:108
+#: inc/Services/Translation.php:109
 msgid "Exit fullscreen"
 msgstr ""
 
-#: inc/Services/Translation.php:109
+#: inc/Services/Translation.php:110
 msgid "Player for {title}"
 msgstr ""
 
-#: inc/Services/Translation.php:110
+#: inc/Services/Translation.php:111
 #: templates/parts/captions.php:4
 #: dist/blocks.js:2
 #: dist/blocks.js:3
 msgid "Captions"
 msgstr ""
 
-#: inc/Services/Translation.php:112
+#: inc/Services/Translation.php:113
 msgid "PIP"
 msgstr ""
 
-#: inc/Services/Translation.php:113
+#: inc/Services/Translation.php:114
 msgid "Go back to previous menu"
 msgstr ""
 
-#: inc/Services/Translation.php:114
+#: inc/Services/Translation.php:115
 #: dist/blocks.js:2
 #: dist/blocks.js:3
 msgid "Speed"
 msgstr ""
 
-#: inc/Services/Translation.php:115
+#: inc/Services/Translation.php:116
 msgid "Normal"
 msgstr ""
 
-#: inc/Services/Translation.php:116
-msgid "Quality"
-msgstr ""
-
 #: inc/Services/Translation.php:117
-#: dist/blocks.js:2
-msgid "Loop"
+msgid "Quality"
 msgstr ""
 
 #: inc/Services/Translation.php:118
 #: dist/blocks.js:2
-#: dist/blocks.js:3
-msgid "Start"
+msgid "Loop"
 msgstr ""
 
 #: inc/Services/Translation.php:119
 #: dist/blocks.js:2
 #: dist/blocks.js:3
-msgid "End"
+msgid "Start"
 msgstr ""
 
 #: inc/Services/Translation.php:120
-msgid "All"
+#: dist/blocks.js:2
+#: dist/blocks.js:3
+msgid "End"
 msgstr ""
 
 #: inc/Services/Translation.php:121
+msgid "All"
+msgstr ""
+
+#: inc/Services/Translation.php:122
 #: dist/blocks.js:2
 msgid "Reset"
 msgstr ""
 
-#: inc/Services/Translation.php:122
+#: inc/Services/Translation.php:123
 msgid "Disabled"
 msgstr ""
 
-#: inc/Services/Translation.php:123
+#: inc/Services/Translation.php:124
 msgid "Enabled"
 msgstr ""
 
-#: inc/Services/Translation.php:124
+#: inc/Services/Translation.php:125
 msgid "Ad"
 msgstr ""
 
-#: inc/Services/Translation.php:126
+#: inc/Services/Translation.php:127
 msgid "4K"
 msgstr ""
 
-#: inc/Services/Translation.php:127
 #: inc/Services/Translation.php:128
 #: inc/Services/Translation.php:129
+#: inc/Services/Translation.php:130
 msgid "HD"
 msgstr ""
 
-#: inc/Services/Translation.php:130
 #: inc/Services/Translation.php:131
+#: inc/Services/Translation.php:132
 msgid "SD"
 msgstr ""
 
-#: inc/Services/Translation.php:133
+#: inc/Services/Translation.php:134
 msgid "AUTO"
 msgstr ""
 
-#: inc/Services/Translation.php:135
+#: inc/Services/Translation.php:136
 msgid "Up Next"
 msgstr ""
 
-#: inc/Services/Translation.php:136
+#: inc/Services/Translation.php:137
 msgid "Start Over"
 msgstr ""
 
-#: inc/Services/Translation.php:151
+#: inc/Services/Translation.php:152
 msgid "YouTube Optimized"
 msgstr ""
 
@@ -3046,6 +3054,10 @@ msgstr ""
 #: inc/Services/VideoPostType.php:515
 #, php-format
 msgid "Show all %s"
+msgstr ""
+
+#: inc/Support/ProState.php:219
+msgid "Presto Player Pro is required to show this content."
 msgstr ""
 
 #: inc/Support/Utility.php:102
@@ -3423,11 +3435,11 @@ msgid "Validating API Key..."
 msgstr ""
 
 #: dist/blocks.js:1
-msgid "Setting up public video library. This make take a few moments..."
+msgid "Setting up public video library. This may take a few moments..."
 msgstr ""
 
 #: dist/blocks.js:1
-msgid "Setting up private video library. This make take a few moments..."
+msgid "Setting up private video library. This may take a few moments..."
 msgstr ""
 
 #: dist/blocks.js:1
@@ -3469,6 +3481,47 @@ msgstr ""
 
 #: dist/blocks.js:1
 msgid "Collections"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Presto Player Pro is installed but inactive."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Presto Player Pro is installed but inactive. Ask a site admin to activate it."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Activate Pro"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Your Pro license isn't activated yet."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Presto Player Pro can't run with this version of Presto Player. Update both plugins."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Presto Player Pro can't run with this version of Presto Player. Ask a site admin to update both plugins."
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/blocks.js:2
+#: dist/dashboard.js:9
+msgid "Go to Plugins"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Ready to go beyond free plan?"
 msgstr ""
 
 #: dist/blocks.js:1
@@ -3550,6 +3603,11 @@ msgstr ""
 
 #: dist/blocks.js:1
 msgid "Popup"
+msgstr ""
+
+#: dist/blocks.js:1
+#: dist/dashboard.js:9
+msgid "Change license key"
 msgstr ""
 
 #: dist/blocks.js:1
@@ -4383,7 +4441,11 @@ msgid "Use as Popup Trigger"
 msgstr ""
 
 #: dist/blocks.js:2
-msgid "Activate your Pro license to unlock this feature."
+msgid "This feature needs a newer version of Presto Player Pro. Update it from the Plugins page."
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "This feature needs a newer version of Presto Player Pro. Ask a site admin to update it."
 msgstr ""
 
 #: dist/blocks.js:2
@@ -4391,7 +4453,15 @@ msgid "Get this feature and more with the Pro version of Presto Player!"
 msgstr ""
 
 #: dist/blocks.js:2
+msgid "Activate your Pro license to unlock this feature."
+msgstr ""
+
+#: dist/blocks.js:2
 msgid "Pro Feature"
+msgstr ""
+
+#: dist/blocks.js:2
+msgid "Update Presto Player Pro"
 msgstr ""
 
 #: dist/blocks.js:2
@@ -4939,11 +5009,11 @@ msgid "Select a video configuration preset, or add your own."
 msgstr ""
 
 #: dist/blocks.js:3
-msgid "Setting up storage zones. This make take a few minutes..."
+msgid "Setting up storage zones. This may take a few minutes..."
 msgstr ""
 
 #: dist/blocks.js:3
-msgid "Setting up pull zones. This make take a few minutes..."
+msgid "Setting up pull zones. This may take a few minutes..."
 msgstr ""
 
 #: dist/blocks.js:3
@@ -6126,6 +6196,22 @@ msgid "v%s"
 msgstr ""
 
 #: dist/dashboard.js:12
+msgid "Pro inactive"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Unlicensed"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "License expired"
+msgstr ""
+
+#: dist/dashboard.js:12
+msgid "Pro needs update"
+msgstr ""
+
+#: dist/dashboard.js:12
 msgid "Knowledge base"
 msgstr ""
 
@@ -6139,10 +6225,6 @@ msgstr ""
 
 #: dist/dashboard.js:12
 msgid "Core"
-msgstr ""
-
-#: dist/dashboard.js:12
-msgid "Unlicensed"
 msgstr ""
 
 #: dist/dashboard.js:12
@@ -6496,7 +6578,6 @@ msgid "Continue"
 msgstr ""
 
 #: dist/dashboard.js:14
-#: dist/dashboard.js:21
 #: dist/dashboard.js:31
 msgid "Learn more"
 msgstr ""
@@ -7198,11 +7279,11 @@ msgid "Most Engaged Viewers"
 msgstr ""
 
 #: dist/dashboard.js:21
-msgid "Get the best start"
+msgid "Failed to save your information. Please try again."
 msgstr ""
 
 #: dist/dashboard.js:21
-msgid "Get helpful updates, new features, and tips to make your website better, while helping us improve Presto Player."
+msgid "Tell us about yourself"
 msgstr ""
 
 #: dist/dashboard.js:21
@@ -7214,19 +7295,11 @@ msgid "Last Name"
 msgstr ""
 
 #: dist/dashboard.js:21
-msgid "Communication preferences"
+msgid "Get Presto Player updates by email and share plugin usage data"
 msgstr ""
 
 #: dist/dashboard.js:21
-msgid "Subscribe for email updates about products and new features"
-msgstr ""
-
-#: dist/dashboard.js:21
-msgid "Stay in the loop and help shape Presto Player! Help us build a better Presto Player by sharing how you use the plugin."
-msgstr ""
-
-#: dist/dashboard.js:21
-msgid "Failed to save your information. Please try again."
+msgid "Privacy Policy"
 msgstr ""
 
 #: dist/dashboard.js:21
@@ -7251,14 +7324,6 @@ msgstr ""
 
 #: dist/dashboard.js:21
 msgid "Automatically purge data older than 90 days."
-msgstr ""
-
-#: dist/dashboard.js:21
-msgid "Your Pro license isn't activated yet."
-msgstr ""
-
-#: dist/dashboard.js:21
-msgid "Ready to go beyond free plan?"
 msgstr ""
 
 #: dist/dashboard.js:21

@@ -878,7 +878,7 @@ abstract class Ability {
 			$row['duration'] = ! empty( $meta['length'] ) ? (int) $meta['length'] : 0;
 		}
 		$row['post_id']          = $post_id;
-		$row['shortcode']        = $post_id ? '[presto_player id=' . $post_id . ']' : '';
+		$row['shortcode']        = $post_id ? '[presto_player id="' . $post_id . '" /]' : '';
 		$row['shares_post_with'] = $this->videoIdsSharingPost( $post_id, $video_id );
 		$row['tags']             = $this->videoTagRows( $post_id );
 

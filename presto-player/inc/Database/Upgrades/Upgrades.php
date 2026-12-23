@@ -23,6 +23,7 @@ class Upgrades {
 	public function migrate() {
 		// Free-side upgrades (always run).
 		( new OnboardingBackfillUpgrade() )->run();
+		( new OnboardingLeadBackfillUpgrade() )->run();
 
 		if ( Plugin::isPro() ) {
 			( new VisitsUpgrade() )->run();

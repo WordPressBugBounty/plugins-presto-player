@@ -15,6 +15,7 @@ use PrestoPlayer\Models\Block;
 use PrestoPlayer\Models\Setting;
 use PrestoPlayer\Pro\Services\API\RestBunnyTranscriptionController;
 use PrestoPlayer\Services\License\License;
+use PrestoPlayer\Support\ProState;
 
 /**
  * Scripts class for handling script and style registration and enqueuing.
@@ -305,6 +306,7 @@ class Scripts {
 					'nonce'                 => wp_create_nonce( 'wp_rest' ),
 					'ajaxurl'               => admin_url( 'admin-ajax.php' ),
 					'isAdmin'               => is_admin(),
+					'canManageOptions'      => current_user_can( 'manage_options' ),
 					'proVersion'            => Plugin::proVersion(),
 					'isPremium'             => Plugin::isPro(),
 					'isProPluginActive'     => class_exists( '\PrestoPlayer\Pro\Plugin' ),
@@ -322,7 +324,7 @@ class Scripts {
 						'color' => Setting::getDefaultColor(),
 					),
 					'i18n'                  => Translation::geti18n(),
-				)
+				) + ProState::scriptData()
 			)
 		);
 

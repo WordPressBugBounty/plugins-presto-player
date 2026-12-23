@@ -26,6 +26,7 @@ export interface i18nConfig extends Object {
     skip?: string;
     emailDefaultHeadline?: string;
     emailError?: string;
+    invalidYoutubeUrl?: string;
     play: string;
 }
 export interface ActionBarConfig extends Object {

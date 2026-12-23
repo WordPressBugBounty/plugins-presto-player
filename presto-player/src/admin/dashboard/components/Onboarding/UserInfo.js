@@ -6,7 +6,6 @@ import {
 	Container,
 	Input,
 	Checkbox,
-	Label,
 	toast,
 } from '@bsf/force-ui';
 import { ChevronRight, ChevronLeft } from 'lucide-react';
@@ -27,7 +26,9 @@ const UserInfo = ( {
 		setUserInfoData( ( prev ) => ( { ...prev, [ field ]: value } ) );
 	};
 
-	const handleSubmit = async () => {
+	const handleSubmit = async ( skip = false ) => {
+		const optIn = ! skip && formData.optIn;
+		const { firstName, lastName, email } = formData;
 		setIsSaving( true );
 
 		try {
@@ -35,29 +36,27 @@ const UserInfo = ( {
 				path: '/presto-player/v1/onboarding/save-user-info',
 				method: 'POST',
 				data: {
-					firstName: formData.firstName,
-					lastName: formData.lastName,
-					email: formData.email,
-					subscribe: formData.subscribe,
-					usageOptIn: formData.usageOptIn,
+					...( optIn && { firstName, lastName, email } ),
+					subscribe: optIn,
+					usageOptIn: optIn,
 				},
 			} );
 		} catch ( error ) {
-			toast.error( __( 'Error!', 'presto-player' ), {
-				description: __(
-					'Failed to save your information. Please try again.',
-					'presto-player'
-				),
-			} );
+			if ( ! skip ) {
+				toast.error( __( 'Error!', 'presto-player' ), {
+					description:
+						error?.message ||
+						__(
+							'Failed to save your information. Please try again.',
+							'presto-player'
+						),
+				} );
+				return;
+			}
+		} finally {
 			setIsSaving( false );
-			return;
 		}
 
-		setIsSaving( false );
-		goToNextStep();
-	};
-
-	const handleSkip = () => {
 		goToNextStep();
 	};
 
@@ -65,19 +64,11 @@ const UserInfo = ( {
 		<div>
 			<Container direction="column" gap="lg" className="gap-6">
 				{ /* Header */ }
-				<Container direction="column" gap="xs">
-					<Title
-						size="lg"
-						tag="h2"
-						title={ __( 'Get the best start', 'presto-player' ) }
-					/>
-					<Text size={ 14 } weight={ 400 } color="secondary">
-						{ __(
-							'Get helpful updates, new features, and tips to make your website better, while helping us improve Presto Player.',
-							'presto-player'
-						) }
-					</Text>
-				</Container>
+				<Title
+					size="lg"
+					tag="h2"
+					title={ __( 'Tell us about yourself', 'presto-player' ) }
+				/>
 
 				{ /* Form Fields */ }
 				<div className="grid grid-cols-2 gap-6">
@@ -116,55 +107,32 @@ const UserInfo = ( {
 					</div>
 
 					{ /* Communication Preferences */ }
-					<div
-						className="col-span-2 flex flex-col gap-3"
-						role="group"
-						aria-labelledby="communicationPreferences"
-					>
-						<Label tag="span" size="sm" id="communicationPreferences">
-							{ __( 'Communication preferences', 'presto-player' ) }
-						</Label>
-						<div className="flex items-start gap-2 [&>div]:mt-[1px]">
-							<Checkbox
-								size="sm"
-								id="subscribe"
-								checked={ formData.subscribe }
-								onChange={ ( checked ) => updateField( 'subscribe', checked ) }
-							/>
-							<label htmlFor="subscribe" className="cursor-pointer">
-								<Text size={ 14 } weight={ 400 } color="secondary">
-									{ __(
-										'Subscribe for email updates about products and new features',
-										'presto-player'
-									) }
-								</Text>
-							</label>
-						</div>
-						<div className="flex items-start gap-2 [&>div]:mt-[1px]">
-							<Checkbox
-								size="sm"
-								id="usageOptIn"
-								checked={ formData.usageOptIn }
-								onChange={ ( checked ) => updateField( 'usageOptIn', checked ) }
-							/>
-							<label htmlFor="usageOptIn" className="cursor-pointer">
-								<Text size={ 14 } weight={ 400 } color="secondary">
-									{ __(
-										'Stay in the loop and help shape Presto Player! Help us build a better Presto Player by sharing how you use the plugin.',
-										'presto-player'
-									) }{ ' ' }
-									<a
-										href="https://prestoplayer.com/share-usage-data/"
-										target="_blank"
-										rel="noopener noreferrer"
-										className="text-text-secondary underline"
-										onClick={ ( e ) => e.stopPropagation() }
-									>
-										{ __( 'Learn more', 'presto-player' ) }
-									</a>
-								</Text>
-							</label>
-						</div>
+					<div className="col-span-2 flex items-start gap-2">
+						<Checkbox
+							size="sm"
+							id="presto-onboarding-opt-in"
+							checked={ formData.optIn }
+							onChange={ ( checked ) => updateField( 'optIn', checked ) }
+						/>
+						<Text size={ 14 } weight={ 400 } color="secondary">
+							<label
+								htmlFor="presto-onboarding-opt-in"
+								className="cursor-pointer"
+							>
+								{ __(
+									'Get Presto Player updates by email and share plugin usage data',
+									'presto-player'
+								) }
+							</label>{ ' ' }
+							<a
+								href="https://prestoplayer.com/privacy-policy/"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="text-text-secondary underline"
+							>
+								{ __( 'Privacy Policy', 'presto-player' ) }
+							</a>
+						</Text>
 					</div>
 				</div>
 
@@ -177,6 +145,7 @@ const UserInfo = ( {
 						icon={ <ChevronLeft /> }
 						variant="outline"
 						onClick={ goToPreviousStep }
+						disabled={ isSaving }
 					>
 						{ __( 'Back', 'presto-player' ) }
 					</Button>
@@ -184,14 +153,15 @@ const UserInfo = ( {
 						<Button
 							className="text-text-tertiary"
 							variant="ghost"
-							onClick={ handleSkip }
+							onClick={ () => handleSubmit( true ) }
+							disabled={ isSaving }
 						>
 							{ __( 'Skip', 'presto-player' ) }
 						</Button>
 						<Button
 							iconPosition="right"
 							icon={ <ChevronRight /> }
-							onClick={ handleSubmit }
+							onClick={ () => handleSubmit() }
 							disabled={ isSaving }
 						>
 							{ isSaving

@@ -1446,7 +1446,7 @@ class GetVideoShortcodeAbility extends Ability {
 		return array(
 			'id'               => $post_id,
 			'post_id'          => $post_id,
-			'shortcode'        => '[presto_player id=' . $post_id . ']',
+			'shortcode'        => '[presto_player id="' . $post_id . '" /]',
 			'ambiguous'        => ! empty( $shared ),
 			'shares_post_with' => $shared,
 			'renders_video_id' => $block_ids ? (int) $block_ids[0] : 0,

@@ -10,6 +10,7 @@ namespace PrestoPlayer\Services;
 
 use PrestoPlayer\Plugin;
 use PrestoPlayer\Services\License\License;
+use PrestoPlayer\Support\ProState;
 
 /**
  * Registers the top-level "Presto Player" admin menu and submenu structure.
@@ -299,9 +300,6 @@ class Menu {
 		// Dashboard style.
 		wp_enqueue_style( 'presto/dashboard/admin', trailingslashit( PRESTO_PLAYER_PLUGIN_URL ) . 'dist/dashboard.css', array(), $assets['version'] );
 
-		// Font styles for WhatsNew flyout.
-		wp_enqueue_style( 'presto/dashboard/fonts', trailingslashit( PRESTO_PLAYER_PLUGIN_URL ) . 'assets/css/font.css', array(), Plugin::version() );
-
 		wp_enqueue_style( 'wp-components' );
 
 		wp_set_script_translations( 'presto/dashboard/admin', 'presto-player', PRESTO_PLAYER_PLUGIN_DIR . 'languages' );
@@ -331,7 +329,6 @@ class Menu {
 				'hasLicenseKey'             => License::hasKey(),
 				'license_status'            => Plugin::licenseStatus(),
 				'dashboardUrl'              => admin_url( 'admin.php?page=presto-dashboard' ),
-				'upgradeLink'               => 'https://prestoplayer.com/pricing/',
 				'upgrade_link'              => 'https://prestoplayer.com/pricing/',
 				'onboarding_image'          => $onboarding_image,
 				'upgrade_image'             => trailingslashit( PRESTO_PLAYER_PLUGIN_URL ) . 'img/upgrade-illustration.png',
@@ -397,7 +394,7 @@ class Menu {
 					'analyticsTopUsers'  => '/presto-player/v1/analytics/top-users',
 					'activatePlugin'     => '/presto-player/v1/activate-plugin',
 				),
-			)
+			) + ProState::scriptData()
 		);
 	}
 }

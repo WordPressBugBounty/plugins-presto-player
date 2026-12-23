@@ -51,7 +51,11 @@ const mockResponse = ( {
 // `{ status: number, json: () => Promise<envelope> }`. Avoiding the real
 // `Response` constructor here keeps the spec compatible with jsdom, which
 // doesn't ship one.
-const mockHttpError = ( { status = 401, code = 'rest_forbidden', message = 'Sorry, you are not allowed.' } = {} ) => ( {
+const mockHttpError = ( {
+	status = 401,
+	code = 'rest_forbidden',
+	message = 'Sorry, you are not allowed.',
+} = {} ) => ( {
 	status,
 	headers: { get: () => null },
 	json: async () => ( { code, message, data: { status } } ),
@@ -65,7 +69,7 @@ const buildItem = ( id, title, overrides = {} ) => ( {
 	modified: '2026-05-01T10:00:00',
 	post_name: `video-${ id }`,
 	post_password: '',
-	shortcode: `[presto_player id=${ id }]`,
+	shortcode: `[presto_player id="${ id }" /]`,
 	poster: '',
 	author: { id: 1, name: 'Admin' },
 	tags: [],

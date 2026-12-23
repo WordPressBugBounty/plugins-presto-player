@@ -18,6 +18,7 @@ use PrestoPlayer\Models\ReusableVideo;
 use PrestoPlayer\Services\ReusableVideos;
 use PrestoPlayer\Support\Block;
 use PrestoPlayer\Pro\Blocks\BunnyCDNBlock;
+use PrestoPlayer\Support\ProState;
 use PrestoPlayer\Plugin;
 
 /**
@@ -102,6 +103,12 @@ class Shortcodes {
 	 * @return void|string
 	 */
 	public function playlistShortcode( $atts, $content ) {
+		// The playlist block ships with Pro, so it renders only when Pro is loaded,
+		// the same rule as the block. Older Pro releases load without it.
+		if ( ! ProState::hasBlock( PlaylistBlock::class ) ) {
+			return ProState::notice();
+		}
+
 		if ( ! is_admin() ) {
 			// global is the most reliable between page builders.
 			global $load_presto_js;
@@ -346,7 +353,7 @@ class Shortcodes {
 				return ( new VimeoBlock() )->html( $atts, '' );
 
 			case 'bunny':
-				return ( new BunnyCDNBlock() )->html( $atts, '' );
+				return ProState::hasBlock( BunnyCDNBlock::class ) ? ( new BunnyCDNBlock() )->html( $atts, '' ) : ProState::notice();
 
 			case 'audio':
 				return ( new AudioBlock() )->html( $atts, '' );

@@ -30,8 +30,7 @@ const Onboarding = () => {
 		firstName: currentUser.first_name || '',
 		lastName: currentUser.last_name || '',
 		email: currentUser.user_email || '',
-		subscribe: true,
-		usageOptIn: true,
+		optIn: true,
 	} );
 
 	const goToNextStep = () => {

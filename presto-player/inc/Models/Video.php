@@ -108,6 +108,23 @@ class Video extends Model {
 	);
 
 	/**
+	 * Whether an id points at a post that is really an attachment.
+	 *
+	 * The attachment_id column is a plain int and is not validated on write, so
+	 * it can name a post that has been deleted or was never an attachment.
+	 * Reading a title from either is what #1365 was: a missing post resolves to
+	 * post ID 0, which core's filters read as "the global post", and a
+	 * pp_video_block sends the title lookup into that post's own blocks. Both
+	 * come back here.
+	 *
+	 * @param int|null $id Attachment ID.
+	 * @return bool
+	 */
+	protected function isAttachment( $id ) {
+		return ! empty( $id ) && 'attachment' === get_post_type( $id );
+	}
+
+	/**
 	 * Hydrate the model from the given attributes.
 	 *
 	 * Auto-populates title and src from the attachment when an attachment_id is set.
@@ -118,9 +135,11 @@ class Video extends Model {
 	public function set( $args ) {
 		parent::set( $args );
 
-		if ( ! empty( $this->attributes->attachment_id ) ) {
-			$title = get_the_title( $this->attributes->attachment_id );
-			$src   = wp_get_attachment_url( $this->attributes->attachment_id );
+		// Only a real attachment is safe to read a title from; see isAttachment().
+		$attachment_id = $this->attributes->attachment_id ?? null;
+		if ( $this->isAttachment( $attachment_id ) ) {
+			$title = get_the_title( $attachment_id );
+			$src   = wp_get_attachment_url( $attachment_id );
 			// The attachment is the source of truth on read: rename a file in the
 			// Media Library and the Media Hub follows it. Letting the stored row win
 			// here changed the title on every existing site instead. Which title gets
@@ -224,7 +243,9 @@ class Video extends Model {
 	 * column alone reported rows whose title has nothing to do with the search term
 	 * (a row renamed through update-video while its file is shared with another
 	 * video), and missed rows renamed in the Media Library. The COALESCE mirrors
-	 * set(), so a search hit and the title it comes back with always agree.
+	 * set(), so a search hit and the title it comes back with always agree. That
+	 * includes set()'s post_type check: without it, a row whose attachment_id
+	 * points at a non-attachment post would match on a title set() will not use.
 	 *
 	 * @param string $term Title substring to match.
 	 * @return string Prepared SQL condition, without a leading keyword.
@@ -234,7 +255,7 @@ class Video extends Model {
 
 		return $wpdb->prepare(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $wpdb->posts is a core table name.
-			"COALESCE( NULLIF( ( SELECT `post_title` FROM {$wpdb->posts} WHERE `ID` = `attachment_id` ), '' ), `title` ) LIKE %s",
+			"COALESCE( NULLIF( ( SELECT `post_title` FROM {$wpdb->posts} WHERE `ID` = `attachment_id` AND `post_type` = 'attachment' ), '' ), `title` ) LIKE %s",
 			'%' . $wpdb->esc_like( sanitize_text_field( $term ) ) . '%'
 		);
 	}
@@ -349,6 +370,23 @@ class Video extends Model {
 		}
 
 		return $scope;
+	}
+
+	/**
+	 * Whether this video is actually embedded in the given post.
+	 *
+	 * The row's `post_id` is not a trustworthy link on its own (see
+	 * taggedPostScope()): it is unset or stale on most rows. Callers that gate on
+	 * a post link confirm the post's content really names this video's id through
+	 * a player block, instead of trusting the stored `post_id`.
+	 *
+	 * @param int $post_id Candidate post ID.
+	 * @return bool
+	 */
+	public function embeddedInPost( $post_id ) {
+		$content = get_post_field( 'post_content', (int) $post_id, 'raw' );
+
+		return is_string( $content ) && in_array( (int) $this->id, $this->blockVideoIds( $content ), true );
 	}
 
 	/**
@@ -591,7 +629,11 @@ class Video extends Model {
 	 * @return Model|\WP_Error
 	 */
 	public function update( $args = array() ) {
-		if ( ! empty( $args['attachment_id'] ) && ! empty( $args['title'] ) ) {
+		// A rename writes through to the attachment, so it has to be one: without
+		// this, the call below would hand wp_update_post() whatever post the id
+		// named, and a row pointing at a pp_video_block would rename that Media Hub
+		// post instead of the video.
+		if ( ! empty( $args['title'] ) && $this->isAttachment( $args['attachment_id'] ?? null ) ) {
 			wp_update_post(
 				array(
 					'ID'         => $args['attachment_id'],
@@ -682,10 +724,18 @@ class Video extends Model {
 	 * @return string|false Title or false if not found.
 	 */
 	public function getAttachmentPostTitle( $attachment_id = null ) {
-		if ( empty( $attachment_id ) ) {
+		// Same invariant as set(). No recursion risk here, because post_title is
+		// read directly and the_title never fires, but a row pointing at a
+		// pp_video_block would otherwise surface that hub post's title as its own.
+		if ( ! $this->isAttachment( $attachment_id ) ) {
 			return false;
 		}
-		$attachment       = get_post( $attachment_id );
+		// isAttachment() has already established the post is there; the null check
+		// is what keeps static analysis happy about ->post_title.
+		$attachment = get_post( $attachment_id );
+		if ( ! $attachment ) {
+			return false;
+		}
 		$attachment_title = $attachment->post_title;
 		if ( ! empty( $attachment_title ) ) {
 			return $attachment_title;
