@@ -4,7 +4,7 @@ Donate link: https://prestoplayer.com
 Tags: video, audio, video player, youtube, vimeo
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 4.5.12
+Stable tag: 4.5.13
 
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -160,6 +160,9 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 
 
 == Changelog ==
+
+= 4.5.13 =
+* Security: Improved the security of the plugin.
 
 = 4.5.12 =
 * Improvement: Clearer upgrade and license prompts when Presto Player Pro is inactive, unlicensed or expired.

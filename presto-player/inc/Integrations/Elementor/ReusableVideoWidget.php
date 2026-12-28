@@ -206,7 +206,7 @@ class ReusableVideoWidget extends Widget_Base {
 			$overrides['src'] = $settings['url_override'];
 		}
 		$render = $video->renderBlock( $overrides );
-		if ( $render ) {
+		if ( $render || $video_url ) {
 			echo $render; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- renderBlock() returns player markup escaped within the block renderer.
 			return;
 		}

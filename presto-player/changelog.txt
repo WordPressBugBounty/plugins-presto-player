@@ -1,4 +1,7 @@
 *** Presto Player Changelog ***
+= 4.5.13 =
+* Security: Improved the security of the plugin.
+
 = 4.5.12 =
 * Improvement: Clearer upgrade and license prompts when Presto Player Pro is inactive, unlicensed or expired.
 * Fixed: Pages with a playlist or Bunny.net shortcode no longer show a critical error when Presto Player Pro is inactive.

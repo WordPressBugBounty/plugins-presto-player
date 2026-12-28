@@ -16,7 +16,6 @@ use PrestoPlayer\Blocks\YouTubeBlock;
 use PrestoPlayer\Blocks\SelfHostedBlock;
 use PrestoPlayer\Models\ReusableVideo;
 use PrestoPlayer\Services\ReusableVideos;
-use PrestoPlayer\Support\Block;
 use PrestoPlayer\Pro\Blocks\BunnyCDNBlock;
 use PrestoPlayer\Support\ProState;
 use PrestoPlayer\Plugin;
@@ -432,6 +431,10 @@ class Shortcodes {
 		);
 		foreach ( $items as $key => $item ) {
 			$video_details = ( new ReusableVideo( $item['id'] ) )->getAttributes();
+			if ( ! is_array( $video_details ) ) {
+				unset( $items[ $key ] );
+				continue;
+			}
 			$items[ $key ] = array(
 				'id'       => $items[ $key ]['id'],
 				'config'   => $video_details,
@@ -439,7 +442,7 @@ class Shortcodes {
 				'title'    => sanitize_text_field( $items[ $key ]['title'] ),
 			);
 		}
-		return $items;
+		return array_values( $items );
 	}
 
 	/**
@@ -559,31 +562,15 @@ class Shortcodes {
 	 * plugins (membership, LMS) keep full control without us inventing
 	 * a parallel filter.
 	 *
+	 * The logic lives in ReusableVideo::maybeUnauthorizedFallback(). Posts
+	 * that are not Media Hub items, and published items that need a
+	 * password the user cannot bypass, short-circuit with an empty string.
+	 *
 	 * @param int|string $id Media Hub post ID supplied to the shortcode.
-	 * @return string|false  Curtain HTML to short-circuit, or false to continue.
+	 * @return string|false  Output to short-circuit with (curtain HTML or empty string), or false to continue.
 	 */
 	public function maybeUnauthorizedFallback( $id ) {
-		$reusable   = new ReusableVideo( (int) $id );
-		$visibility = $reusable->getMediaHubPostVisibility();
-
-		// Not a Media Hub post — let the normal flow handle it.
-		if ( null === $visibility ) {
-			return false;
-		}
-
-		// Public statuses (publish) are viewable by anyone — fast path.
-		$status_obj = get_post_status_object( $visibility );
-		if ( $status_obj && $status_obj->public ) {
-			return false;
-		}
-
-		// Non-public status — defer to WP's standard post-visibility check
-		// so admins/editors and capability plugins still pass through.
-		if ( current_user_can( 'read_post', $reusable->post->ID ) ) {
-			return false;
-		}
-
-		return ( new Block() )->getFallbackHTMLForUnauthorizeAccess();
+		return ( new ReusableVideo( (int) $id ) )->maybeUnauthorizedFallback();
 	}
 
 	/**

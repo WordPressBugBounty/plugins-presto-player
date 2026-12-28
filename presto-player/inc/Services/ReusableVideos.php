@@ -115,7 +115,7 @@ class ReusableVideos {
 		if ( is_feed() ) {
 			foreach ( $blocks as $block ) {
 				foreach ( $block['innerBlocks'] as $innerblock ) {
-					$out .= self::getFeedHtml( $innerblock );
+					$out .= render_block( $innerblock );
 				}
 			}
 			return $out;
@@ -135,41 +135,5 @@ class ReusableVideos {
 	 */
 	public static function display( $id ) {
 		echo self::getBlock( $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output is rendered block HTML from core's render_block().
-	}
-
-	/**
-	 * Return fallback html for feeds.
-	 *
-	 * @param array $block array of block attributes.
-	 */
-	public static function getFeedHtml( $block ) {
-
-		$html = '';
-		if ( 'presto-player/vimeo' === $block['blockName'] ) {
-			ob_start();
-			?>
-			<div class="presto-iframe-fallback-container">
-				<iframe style="width: 100%" class="presto-fallback-iframe" id="presto-iframe-fallback-<?php echo (int) $block['attrs']['id']; ?>" src="<?php echo esc_attr( $block['attrs']['src'] ); ?>"></iframe>
-			</div>
-			<?php
-			$html = ob_get_clean();
-		} elseif ( 'presto-player/youtube' === $block['blockName'] ) {
-			ob_start();
-			?>
-			<div class="presto-iframe-fallback-container">
-				<iframe style="width: 100%" class="presto-fallback-iframe" id="presto-iframe-fallback-<?php echo (int) $block['attrs']['id']; ?>" src="<?php echo esc_attr( $block['attrs']['src'] ); ?>"></iframe>
-			</div>
-			<?php
-			$html = ob_get_clean();
-		} else {
-			ob_start();
-			?>
-			<video controls preload="none">
-				<source src="<?php echo esc_attr( $block['attrs']['src'] ); ?>" />
-			</video>
-			<?php
-			$html = ob_get_clean();
-		}
-		return $html;
 	}
 }

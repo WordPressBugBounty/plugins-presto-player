@@ -513,10 +513,6 @@ class Block {
 		// html middleware.
 		$load = $this->middleware( $attributes, $content );
 
-		if ( is_feed() ) {
-			return $this->getFeedHtml( $attributes );
-		}
-
 		if ( LearnDash::isEnabled() ) {
 			if ( ! LearnDash::shouldVideoLoad() ) {
 				return false;
@@ -525,12 +521,19 @@ class Block {
 
 		// let integrations filter loading capabilities.
 		if ( ! apply_filters( 'presto_player_load_video', $load, $attributes, $content, $this->name ) ) {
+			if ( is_feed() ) {
+				return '';
+			}
 			// allow a custom fallback.
 			$fallback = apply_filters( 'presto_player_load_video_fallback', false, $attributes, $content, $this );
 			if ( $fallback ) {
 				return wp_kses_post( $fallback );
 			}
 			return $this->getFallbackHTMLForUnauthorizeAccess();
+		}
+
+		if ( is_feed() ) {
+			return $this->getFeedHtml( $attributes );
 		}
 
 		// get template data.
@@ -706,6 +709,17 @@ class Block {
 	 */
 	public function getFeedHtml( $atts ) {
 		if ( is_feed() ) {
+			$allowed           = wp_kses_allowed_html( 'post' );
+			$allowed['iframe'] = array(
+				'src'             => true,
+				'width'           => true,
+				'height'          => true,
+				'title'           => true,
+				'frameborder'     => true,
+				'allow'           => true,
+				'allowfullscreen' => true,
+				'referrerpolicy'  => true,
+			);
 			ob_start();
 			?>
 
@@ -722,11 +736,11 @@ class Block {
 			<?php } ?>
 
 			<?php if ( 'youtube' === $this->name && ! empty( $atts['video_id'] ) ) { ?>
-				<?php echo wp_kses_post( wp_oembed_get( 'https://www.youtube.com/watch?v=' . esc_attr( $atts['video_id'] ) ) ); ?>
+				<?php echo wp_kses( wp_oembed_get( 'https://www.youtube.com/watch?v=' . esc_attr( $atts['video_id'] ) ), $allowed ); ?>
 			<?php } ?>
 
 			<?php if ( 'vimeo' === $this->name && ! empty( $atts['video_id'] ) ) { ?>
-				<?php echo wp_kses_post( wp_oembed_get( 'https://vimeo.com/' . esc_attr( $atts['video_id'] ) ) ); ?>
+				<?php echo wp_kses( wp_oembed_get( 'https://vimeo.com/' . esc_attr( $atts['video_id'] ) ), $allowed ); ?>
 			<?php } ?>
 
 			<?php

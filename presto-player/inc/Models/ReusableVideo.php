@@ -12,6 +12,7 @@ use PrestoPlayer\Blocks\VimeoBlock;
 use PrestoPlayer\Blocks\YouTubeBlock;
 use PrestoPlayer\Blocks\SelfHostedBlock;
 use PrestoPlayer\Pro\Blocks\BunnyCDNBlock;
+use PrestoPlayer\Support\Block;
 use PrestoPlayer\Support\ProState;
 use WP_Query;
 
@@ -170,6 +171,41 @@ class ReusableVideo {
 	}
 
 	/**
+	 * Visibility gate for non-public Media Hub items.
+	 *
+	 * Returns the "Please login for access" curtain when the item is
+	 * non-public and the current user cannot read it. Defers to
+	 * current_user_can( 'read_post' ) so capability plugins stay in charge.
+	 *
+	 * @return string|false Curtain HTML to short-circuit, or false to continue.
+	 */
+	public function maybeUnauthorizedFallback() {
+		// A missing post renders nothing, but an ordinary post or page must never be rendered as media.
+		if ( ! $this->post ) {
+			return false;
+		}
+
+		$visibility = $this->getMediaHubPostVisibility();
+		if ( null === $visibility ) {
+			return '';
+		}
+
+		// Public statuses (publish) are viewable by anyone.
+		$status_obj = get_post_status_object( $visibility );
+		if ( $status_obj && $status_obj->public ) {
+			// Same rule as the Divi attributes endpoint: a password hides the item unless this user can edit it.
+			if ( ! post_password_required( $this->post ) || current_user_can( 'edit_post', $this->post->ID ) ) {
+				return false;
+			}
+			return '';
+		} elseif ( current_user_can( 'read_post', $this->post->ID ) ) {
+			return false;
+		}
+
+		return ( new Block() )->getFallbackHTMLForUnauthorizeAccess();
+	}
+
+	/**
 	 * Get attributes from the block
 	 *
 	 * @param array $overrides Attributes to override.
@@ -177,6 +213,10 @@ class ReusableVideo {
 	 * @return array
 	 */
 	public function getAttributes( $overrides = array() ) {
+		if ( false !== $this->maybeUnauthorizedFallback() ) {
+			return '';
+		}
+
 		$block = $this->getBlock();
 		if ( empty( $block ) ) {
 			return '';
@@ -218,6 +258,11 @@ class ReusableVideo {
 	 * @return string
 	 */
 	public function renderBlock( $overrides = array() ) {
+		$fallback = $this->maybeUnauthorizedFallback();
+		if ( false !== $fallback ) {
+			return $fallback;
+		}
+
 		$block = $this->getBlock();
 
 		if ( empty( $block ) ) {

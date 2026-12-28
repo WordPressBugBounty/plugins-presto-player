@@ -632,8 +632,11 @@ class Video extends Model {
 		// A rename writes through to the attachment, so it has to be one: without
 		// this, the call below would hand wp_update_post() whatever post the id
 		// named, and a row pointing at a pp_video_block would rename that Media Hub
-		// post instead of the video.
-		if ( ! empty( $args['title'] ) && $this->isAttachment( $args['attachment_id'] ?? null ) ) {
+		// post instead of the video. wp_update_post() runs no capability check, so
+		// the current user must also be allowed to edit that attachment.
+		if ( ! empty( $args['title'] )
+			&& $this->isAttachment( $args['attachment_id'] ?? null )
+			&& current_user_can( 'edit_post', (int) $args['attachment_id'] ) ) {
 			wp_update_post(
 				array(
 					'ID'         => $args['attachment_id'],
