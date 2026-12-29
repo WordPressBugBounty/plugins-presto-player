@@ -319,6 +319,19 @@ class Utility {
 	}
 
 	/**
+	 * A title without markup.
+	 *
+	 * One that holds no "<" comes back untouched, because sanitize_text_field() also
+	 * drops ordinary text such as the "%ab" in "50%ab off".
+	 *
+	 * @param string $title Title.
+	 * @return string
+	 */
+	public static function plainTitle( $title ) {
+		return false === strpos( $title, '<' ) ? $title : sanitize_text_field( $title );
+	}
+
+	/**
 	 * Check if the current admin page is a Presto Player page.
 	 *
 	 * @return bool True if on a Presto Player page, false otherwise.

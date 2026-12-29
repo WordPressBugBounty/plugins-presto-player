@@ -11,6 +11,7 @@ namespace PrestoPlayer\Models;
 use PrestoPlayer\Services\Abilities\Ability;
 use PrestoPlayer\Services\Blocks\VimeoBlockService;
 use PrestoPlayer\Services\Blocks\YoutubeBlockService;
+use PrestoPlayer\Support\Utility;
 
 /**
  * Represents a row in the presto_player_videos table.
@@ -55,7 +56,7 @@ class Video extends Model {
 			),
 			'title'         => array(
 				'type'              => 'string',
-				'sanitize_callback' => 'wp_kses_post',
+				'sanitize_callback' => 'sanitize_text_field',
 			),
 			'type'          => array(
 				'type'              => 'string',
@@ -148,6 +149,12 @@ class Video extends Model {
 			$this->attributes->src   = $src ? $src : $this->attributes->src;
 		}
 
+		// Titles are plain text. Rows and attachments saved before that was enforced
+		// on write are still around, so it is applied to every read as well.
+		if ( ! empty( $this->attributes->title ) ) {
+			$this->attributes->title = Utility::plainTitle( $this->attributes->title );
+		}
+
 		return $this;
 	}
 
@@ -194,10 +201,12 @@ class Video extends Model {
 			return $args;
 		}
 
+		// Provider titles and file names come in many formats, so both are normalized
+		// to plain text.
 		$type  = isset( $args['type'] ) ? $args['type'] : '';
-		$title = $this->providerTitle( $args['src'], $type );
+		$title = sanitize_text_field( $this->providerTitle( $args['src'], $type ) );
 
-		$args['title'] = '' !== $title ? $title : $this->titleFromSrc( $args['src'], $type );
+		$args['title'] = '' !== $title ? $title : sanitize_text_field( $this->titleFromSrc( $args['src'], $type ) );
 
 		return $args;
 	}
@@ -232,7 +241,7 @@ class Video extends Model {
 			return $src;
 		}
 		$path = wp_parse_url( $src, PHP_URL_PATH );
-		$name = $path ? pathinfo( rawurldecode( $path ), PATHINFO_FILENAME ) : '';
+		$name = $path ? sanitize_text_field( pathinfo( rawurldecode( $path ), PATHINFO_FILENAME ) ) : '';
 		return $name ? ucwords( str_replace( array( '-', '_' ), ' ', $name ) ) : $src;
 	}
 
@@ -604,6 +613,8 @@ class Video extends Model {
 	 * @return int|\WP_Error
 	 */
 	public function create( $args = array() ) {
+		$args = $this->sanitizeArgs( $args );
+
 		// Required params.
 		if ( empty( $args['external_id'] ) && empty( $args['attachment_id'] ) && empty( $args['src'] ) ) {
 			return new \WP_Error( 'invalid_parameters', 'You must enter an attachment_id, external_id or src.' );
@@ -629,6 +640,8 @@ class Video extends Model {
 	 * @return Model|\WP_Error
 	 */
 	public function update( $args = array() ) {
+		$args = $this->sanitizeArgs( $args );
+
 		// A rename writes through to the attachment, so it has to be one: without
 		// this, the call below would hand wp_update_post() whatever post the id
 		// named, and a row pointing at a pp_video_block would rename that Media Hub
@@ -638,9 +651,11 @@ class Video extends Model {
 			&& $this->isAttachment( $args['attachment_id'] ?? null )
 			&& current_user_can( 'edit_post', (int) $args['attachment_id'] ) ) {
 			wp_update_post(
-				array(
-					'ID'         => $args['attachment_id'],
-					'post_title' => $args['title'],
+				wp_slash(
+					array(
+						'ID'         => $args['attachment_id'],
+						'post_title' => $args['title'],
+					)
 				)
 			);
 		}
@@ -739,7 +754,7 @@ class Video extends Model {
 		if ( ! $attachment ) {
 			return false;
 		}
-		$attachment_title = $attachment->post_title;
+		$attachment_title = Utility::plainTitle( $attachment->post_title );
 		if ( ! empty( $attachment_title ) ) {
 			return $attachment_title;
 		}

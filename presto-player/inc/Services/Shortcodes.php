@@ -158,21 +158,35 @@ class Shortcodes {
 			return '';
 		}
 
-		// Get the popup block content.
-		$popup_block_content = $this->popupBlockContent( $atts, $content );
+		// The enclosed content supports standard HTML only and must NOT be parsed as
+		// blocks or shortcodes. Keep this order: filter it, render the popup with a
+		// placeholder, then swap the content in after do_blocks()/do_shortcode().
+		// Scripts and styles go first with their contents: before WP 7.2, wp_kses_post()
+		// removes only the tags and leaves the code on the page as text.
+		$custom_content = ! empty( $content ) ? preg_replace( '#<(script|style)\b[^>]*>.*?</\1\s*>#is', '', $content ) : '';
+		$custom_content = wp_kses_post( (string) $custom_content );
+		$placeholder    = '' === $custom_content ? '' : 'prestopopupcontent' . wp_generate_password( 32, false );
 
-		// Return the processed block markup.
-		return $this->getProcessedBlockHtml( $popup_block_content );
+		// Get the popup block content.
+		$popup_block_content = $this->popupBlockContent( $atts, $placeholder );
+
+		// Process the block markup, then restore the sanitized enclosed content.
+		$html = $this->getProcessedBlockHtml( $popup_block_content );
+		if ( '' !== $placeholder ) {
+			$html = str_replace( $placeholder, $custom_content, $html );
+		}
+
+		return $html;
 	}
 
 	/**
 	 * Generate complete popup block content including trigger.
 	 *
 	 * @param array  $atts Shortcode attributes.
-	 * @param string $content Content between shortcode tags.
+	 * @param string $placeholder Token that popupShortcode() replaces with the enclosed content, or an empty string.
 	 * @return string
 	 */
-	private function popupBlockContent( $atts, $content ) {
+	private function popupBlockContent( $atts, $placeholder ) {
 		$trigger_content = '';
 
 		// Image trigger.
@@ -205,10 +219,8 @@ class Shortcodes {
 			<!-- /wp:buttons -->';
 		}
 
-		// Custom content.
-		if ( ! empty( $content ) ) {
-			$trigger_content .= $content;
-		}
+		// Custom content, swapped in by popupShortcode() after rendering.
+		$trigger_content .= $placeholder;
 
 		// Return complete popup block with trigger and media.
 		return '<!-- wp:presto-player/popup {"popupId":"' . (int) $atts['media_id'] . '"} -->
@@ -366,17 +378,20 @@ class Shortcodes {
 	 * @return int
 	 */
 	public function getOrCreateVideoId( $atts ) {
-		$create = array(
-			'src'  => $atts['src'],
-			'type' => $atts['provider'],
-		);
-		if ( ! empty( $atts['title'] ) ) {
-			$create['title'] = $atts['title'];
+		$src = is_string( $atts['src'] ) ? esc_url_raw( $atts['src'] ) : '';
+
+		// No usable source: an empty lookup would match the first video in the table.
+		if ( '' === $src ) {
+			return 0;
 		}
+
+		// The row is shared by every player with this URL, so a shortcode's title is
+		// only used for its own player and never saved here.
+		$create = array( 'type' => $atts['provider'] );
 
 		$video = new Video();
 		$model = $video->getOrCreate(
-			array( 'src' => $atts['src'] ),
+			array( 'src' => $src ),
 			$create
 		);
 

@@ -40,7 +40,7 @@ if ( ! defined( 'ABSPATH' ) ) {
             </div> -->
             <h1 class="pp-header__title">
                 <span class="pp-header__title-text">
-                    <?php the_title(); ?>
+                    <?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?>
                 </span>
                 <?php if (empty($media_hub->instantVideoPageEnabled())) : ?>
                     <span class="pp-status-tag"><?php esc_html_e('Unpublished', 'presto-player'); ?></span>

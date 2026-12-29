@@ -4,7 +4,7 @@ Donate link: https://prestoplayer.com
 Tags: video, audio, video player, youtube, vimeo
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 4.5.13
+Stable tag: 4.5.14
 
 Requires PHP: 7.4
 License: GPLv2 or later
@@ -160,6 +160,12 @@ You can report the issue through our [Bug Bounty Program](https://brainstormforc
 
 
 == Changelog ==
+
+= 4.5.14 =
+* Security: Improved the security of the plugin. We recommend updating to this version.
+* Changed: Custom trigger content in the popup shortcode now supports standard HTML only.
+* Fixed: Saving a Media Hub video without a title no longer fails in some cases.
+* Fixed: A video shortcode with an empty source no longer shows another video's title.
 
 = 4.5.13 =
 * Security: Improved the security of the plugin.

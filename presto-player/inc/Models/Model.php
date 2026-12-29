@@ -456,6 +456,24 @@ abstract class Model implements ModelInterface {
 	}
 
 	/**
+	 * Apply each attribute's schema sanitize_callback.
+	 *
+	 * Nulls and arrays pass through: null clears a column, arrays are serialized later.
+	 *
+	 * @param array<string, mixed> $args Attributes about to be written.
+	 * @return array<string, mixed>
+	 */
+	protected function sanitizeArgs( $args ) {
+		$schema = $this->schema();
+		foreach ( $args as $attribute => $value ) {
+			if ( is_scalar( $value ) && ! empty( $schema[ $attribute ]['sanitize_callback'] ) ) {
+				$args[ $attribute ] = $schema[ $attribute ]['sanitize_callback']( $value );
+			}
+		}
+		return $args;
+	}
+
+	/**
 	 * Maybe serialize array arguments.
 	 *
 	 * @param array $args Arguments to process.

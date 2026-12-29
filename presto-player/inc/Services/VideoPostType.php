@@ -10,6 +10,7 @@ namespace PrestoPlayer\Services;
 
 use PrestoPlayer\Models\ReusableVideo;
 use PrestoPlayer\Models\Video;
+use PrestoPlayer\Support\Utility;
 
 /**
  * Class VideoPostType
@@ -26,6 +27,13 @@ class VideoPostType {
 	 * @var string
 	 */
 	protected $post_type = 'pp_video_block';
+
+	/**
+	 * Posts whose title is being filled in right now, keyed by post ID.
+	 *
+	 * @var array<int, bool>
+	 */
+	private $titling = array();
 
 	/**
 	 * Register all hooks and filters for the video post type.
@@ -791,9 +799,9 @@ class VideoPostType {
 	/**
 	 * Update the post title to the video title on publish.
 	 *
-	 * @param string  $new_status new status of the post.
-	 * @param string  $old_status old status of the post.
-	 * @param WP_Post $post       Post object.
+	 * @param string   $new_status new status of the post.
+	 * @param string   $old_status old status of the post.
+	 * @param \WP_Post $post       Post object.
 	 *
 	 * @return void
 	 */
@@ -804,16 +812,25 @@ class VideoPostType {
 		if ( ! empty( $post->post_title ) ) {
 			return;
 		}
+		// The update below runs this same hook. A title that is filtered away on save
+		// leaves the post untitled, and without this it would be retried forever.
+		if ( isset( $this->titling[ $post->ID ] ) ) {
+			return;
+		}
 		$post_title = $this->getVideoTitleFromBlock( $post->ID );
 		if ( empty( $post_title ) ) {
 			return;
 		}
+		$this->titling[ $post->ID ] = true;
 		wp_update_post(
-			array(
-				'ID'         => $post->ID,
-				'post_title' => $post_title,
+			wp_slash(
+				array(
+					'ID'         => $post->ID,
+					'post_title' => $post_title,
+				)
 			)
 		);
+		unset( $this->titling[ $post->ID ] );
 	}
 
 	/**
@@ -835,6 +852,9 @@ class VideoPostType {
 		if ( get_post_type( $post_id ) !== $this->post_type ) {
 			return $title;
 		}
+		// Themes print this as it is, so a stored title is cleaned as well. One with
+		// nothing readable in it counts as no title.
+		$title = Utility::plainTitle( (string) $title );
 		if ( ! empty( $title ) ) {
 			return $title;
 		}

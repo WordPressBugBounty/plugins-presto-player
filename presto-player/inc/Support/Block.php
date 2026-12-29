@@ -629,13 +629,16 @@ class Block {
 
 		$video = new Video( (int) $data['id'] );
 
+		// Encode a lone `<` first, or strip_tags() drops the rest of a title like "I <3 cats".
+		$name = wp_strip_all_tags( wp_pre_kses_less_than( $title ) );
+
 		return apply_filters(
 			'presto_player_video_schema',
 			array(
 				// required.
 				'@context'     => 'https://schema.org',
 				'@type'        => 'VideoObject',
-				'name'         => wp_kses_post( $title ),
+				'name'         => $name,
 				'thumbnailUrl' => esc_url( $poster ),
 				'uploadDate'   => wp_date( 'c', strtotime( $video->getCreatedAt() ) ),
 				// recommended.
@@ -661,10 +664,47 @@ class Block {
 		?>
 		<script type="application/ld+json">
 			<?php
-			echo wp_json_encode( $data );
+			echo $this->encodeSchemaJson( $data ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by encodeSchemaJson().
 			?>
 		</script>
 		<?php
+	}
+
+	/**
+	 * Encode schema data for a <script type="application/ld+json"> tag.
+	 *
+	 * Keep the hex flags: values have to stay valid inside the script tag. Brackets
+	 * inside strings are escaped too, because do_shortcode() runs over this output
+	 * later and the schema has to stay unchanged. Array brackets are left alone.
+	 *
+	 * @param array<string, mixed> $data Schema data.
+	 * @return string JSON safe to print inside a JSON-LD script tag.
+	 */
+	private function encodeSchemaJson( $data ) {
+		$json = wp_json_encode(
+			$data,
+			JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		);
+
+		if ( false === $json ) {
+			return '{}';
+		}
+
+		// With JSON_HEX_QUOT every `"` inside a value becomes `\u0022`, so each
+		// remaining `"..."` is exactly one whole string token.
+		$escaped = preg_replace_callback(
+			'/"[^"]*"/',
+			static function ( $matches ) {
+				return str_replace(
+					array( '[', ']' ),
+					array( '\u005B', '\u005D' ),
+					$matches[0]
+				);
+			},
+			$json
+		);
+
+		return null === $escaped ? '{}' : $escaped;
 	}
 
 	/**
